@@ -1,4 +1,10 @@
-# PHP tools
+# PHP Helpers
+
+<div class="ld-scopes">
+  <span class="ld-scope is-brand">Core PHP</span>
+  <span class="ld-scope">Laravel</span>
+  <span class="ld-scope">Desktop App</span>
+</div>
 
 These tools are framework agnostic and work in any PHP project. For framework-specific tools, see [Laravel](/debug/laravel) and [Livewire](/debug/livewire). For tests, see [Pest](/debug/pest).
 
@@ -27,19 +33,19 @@ dsd($order);
 
 ## Quiet dump
 
-By default the app comes to the front on every dump. Use `dsq()` to dump without bringing it forward, or turn off [Auto-Invoke](/get-started/configuration#auto-invoke).
+By default the app stays where it is when a dump arrives. If you set `ui.raise_app: true` (see [App behavior](/get-started/configuration#app-behavior)), the app comes to the front on every dump, and `dsq()` dumps without bringing it forward.
 
 ```php
 foreach ($products as $product) {
     dsq('Checking product #' . $product['id']); // app stays in the background
 
     if ($product['price'] < 0) {
-        ds('Invalid price in product #' . $product['id']); // app is invoked
+        ds('Invalid price in product #' . $product['id']); // app comes to the front
     }
 }
 ```
 
-`dsq()` has an effect only when Auto-Invoke is on.
+`dsq()` has an effect only when `ui.raise_app` is `true`.
 
 ## Label
 
@@ -48,6 +54,14 @@ foreach ($products as $product) {
 ```php
 ds($creator)->label('Creator of LaraDumps');
 ds($other)->label('Creator of Laravel');
+```
+
+Chained modifiers travel with the dump: `ds($user)->label('User')->danger()->toScreen('auth')` sends one dump. Calling a modifier on a dump you kept in a variable updates the dump already in the app:
+
+```php
+$dump = ds($order)->label('Order');
+// ...
+$dump->danger();
 ```
 
 ## Screens
@@ -60,7 +74,7 @@ ds('Checkout')->toScreen('checkout');
 ds('Checkout')->s('checkout');
 ```
 
-`toScreen()` takes an optional second argument, `raiseIn`: the delay in seconds before the app comes to the front.
+Each dump type has a default screen (logs go to Logs, jobs to Jobs). Call `toScreen()` only to pick another one.
 
 `toScreenWindow()` and its alias `w()` open the screen in a new window.
 
@@ -96,7 +110,7 @@ ds('Payment received')->success();
 ds('Payment failed')->danger();
 ```
 
-When `config.color_in_screen` is `true` in `laradumps.yaml`, `info()`, `success()`, `danger()` and `warning()` send the dump to a screen of the same name instead.
+When `ui.color_in_screen` is `true` in `laradumps.yaml`, `info()`, `success()`, `danger()` and `warning()` send the dump to a screen of the same name instead.
 
 ## Time
 
@@ -136,7 +150,7 @@ ds('{"name: Luan}')->isJson();    // invalid: reported as invalid
 
 ## Contains
 
-`contains()` checks whether a string appears in the dump. Use it on long strings.
+`contains()` checks whether a string appears in the dump. Use it on long strings. The result shows under the dump: a green dot when the text is found, a red one when it is not.
 
 ```php
 $html = '<select><option>Choice 1</option><option>Choice 3</option></select>';
@@ -196,7 +210,7 @@ ds()->benchmark($first, $second)->table($users, 'users');
 
 ## Grouped dumps
 
-With `config.grouped_dumps: true` in `laradumps.yaml`, `ds($a, $b)` sends all arguments as one dump instead of one dump per argument.
+With `ui.grouped_dumps: true` in `laradumps.yaml`, `ds($a, $b)` sends all arguments as one dump instead of one dump per argument.
 
 ## Next step
 

@@ -1,44 +1,32 @@
-# Livewire and Volt
+# Livewire & Volt
 
-LaraDumps shows each [Livewire](https://livewire.laravel.com) component with its properties, queries and timings. It sends one payload per HTTP request.
+<div class="ld-scopes">
+  <span class="ld-scope is-brand">Browser Lens</span>
+  <span class="ld-scope">Livewire 3 / 4</span>
+  <span class="ld-scope">Volt</span>
+</div>
 
-Pick the components you want to watch in the page picker, or pin them from code.
+Inspect every Livewire and Volt component rendered on the current page from the **Livewire** tab inside [Browser Lens](/debug/lens).
+
+<LensShowcase tab="livewire" :allow-switch="false" />
 
 ## Enable the observer
 
-Turn on the Livewire observer in `laradumps.yaml`. The page picker only appears when `APP_DEBUG=true`.
+Turn on `lens.observers.livewire` in `laradumps.yaml`:
 
 ```yaml
-observers:
-  livewire: true
+lens:
+  observers:
+    livewire: true
 ```
 
-::: tip
-The page picker needs `laradumps/laradumps` 5.5 or later.
+## What you see in Lens
+
+- **Mounted components:** Class name, component ID, and hydrate/render timing.
+- **Public properties:** Current state values inspected without adding extra `ds()` calls.
+- **Updates & dispatched events:** Subsequent Livewire network round-trips update the drawer incrementally.
+- **Live DOM outline:** Hover over a component row in Lens to highlight its bounding box on the actual page.
+
+::: info Upgrading from v4?
+The legacy `#[Ds]` PHP attribute for Livewire 3 was removed in v5. Enable `lens.observers.livewire: true` instead, or call `ds($this->state)` directly inside lifecycle hooks.
 :::
-
-## Pin a component
-
-Add the `#[Ds]` attribute to the component class. LaraDumps sends that component on every request it takes part in, even if you did not pick it.
-
-```php
-use LaraDumps\LaraDumps\Livewire\Attributes\Ds; // [!code ++]
-
-#[Ds] // [!code ++]
-class OrderList extends \Livewire\Component
-{
-    // ...
-}
-```
-
-## Pin a Volt component
-
-Call `ds($this)` in `booted()`.
-
-```php
-use function Livewire\Volt\{booted, state};
-
-booted(fn () => ds($this)); // [!code ++]
-
-state(['todo' => '']);
-```

@@ -1,96 +1,83 @@
 # Installation
 
-Install the desktop app, then the PHP package for your project.
+<div class="ld-scopes">
+  <span class="ld-scope is-brand">Desktop App</span>
+  <span class="ld-scope">Laravel</span>
+  <span class="ld-scope">Core PHP</span>
+</div>
 
-## Desktop app
+Install the desktop app on your machine, add the PHP package to your project, and run the init command.
 
-The app runs on macOS, Linux and Windows.
+## 1. Install the Desktop App
+
+Download the desktop app from the [latest release](https://github.com/laradumps/app/releases/latest) or install it with your package manager.
 
 :::tabs
 == macOS
+Install via Homebrew or download the `.dmg` for Apple Silicon or Intel:
 
 ```bash
-brew tap laradumps/app
 brew install --cask laradumps/app/laradumps
 ```
 
-Or download the [.dmg](https://github.com/laradumps/app/releases/latest) and drag LaraDumps into `Applications`.
-
-The app is not signed with an Apple certificate. If macOS blocks it on first launch, open `System Settings`, go to `Privacy & Security`, and click `Open Anyway` for LaraDumps. The exact path varies by macOS version.
-
-To upgrade or uninstall:
-
-```bash
-brew upgrade --cask laradumps
-brew uninstall --cask laradumps
-```
-
 == Linux
-
-Snap:
+Install via Snap or download the `.AppImage` from GitHub releases:
 
 ```bash
 sudo snap install laradumps
 ```
 
-AppImage: download `LaraDumps-x.x.x.AppImage` from the [releases page](https://github.com/laradumps/app/releases/latest), then run:
-
-```bash
-chmod u+x LaraDumps-*.AppImage && ./LaraDumps-*.AppImage
-```
-
 == Windows
-
-Download `LaraDumps-Setup-x.x.x.exe` from the [releases page](https://github.com/laradumps/app/releases/latest) and run the installer.
-
+Download and run the `.exe` installer from the [latest release](https://github.com/laradumps/app/releases/latest).
 :::
 
-## Laravel package
+## 2. Install in your project
 
-Requires PHP 8.2+ and Laravel 11+.
+:::tabs
+== Laravel
+Install LaraDumps as a dev dependency:
 
 ```bash
-composer require laradumps/laradumps --dev -W
-php artisan ds:init $(pwd)
+composer require laradumps/laradumps --dev
 ```
 
-`ds:init` creates `laradumps.yaml` in the project root, sets `app.project_path` to the path you passed, and adds the file to `.gitignore`.
+Generate `laradumps.yaml` in your project root:
 
-::: warning
-If `app.project_path` is empty, set it to your project path by hand. The app uses it to link dumps back to your files.
-:::
-
-```yaml
-app:
-  primary_host: 127.0.0.1
-  secondary_host: host.docker.internal
-  port: 9191
-  project_path: /Users/taylor/Dev/my-app/
-config:
-  macos_auto_launch: false
-observers:
-  auto_invoke_app: false
-  logs: true
+```bash
+php artisan ds:init
 ```
 
-See [Configuration](/get-started/configuration) for every option.
+If you use Laravel Sail or Docker, pass `host.docker.internal` or `127.0.0.1` as the host when prompted. Inside the desktop app settings, set the **Project Path** so `Open in editor` links jump straight to your local files.
 
-## PHP package
-
-For projects without Laravel. Requires PHP 8.2+.
+== Core PHP
+For plain PHP or non-Laravel frameworks, install `laradumps-core`:
 
 ```bash
 composer require laradumps/laradumps-core --dev
-vendor/bin/laradumps init $(pwd)
 ```
 
-This creates the same `laradumps.yaml` without the Laravel-only `observers` entries.
+Generate `laradumps.yaml`:
 
-## Other languages
+```bash
+vendor/bin/laradumps init
+```
 
-- [JavaScript / Node.js](https://github.com/laradumps/laradumps-js)
-- [Go](https://github.com/laradumps/laradumps-go)
+== JavaScript & Go
+LaraDumps v5 also receives dumps from JavaScript/TypeScript (`laradumps-js`) and Go (`laradumps-go`) via `POST /v5/ingest`. See [JS & Go SDKs](/debug/js-and-go).
+:::
+
+## 3. Verify the setup
+
+Run the built-in health check to confirm your PHP environment and `laradumps.yaml` are valid:
+
+```bash
+vendor/bin/laradumps check
+```
+
+::: tip
+Keep `laradumps.yaml` in version control if you share settings across the team, or copy `laradumps.yaml` per machine. If `app.token` is generated for custom servers, keep secrets out of public repositories.
+:::
 
 ## Next step
 
-[Send your first dump](/debug/introduction).
+Send your first dump and open Browser Lens in [Quick Start](/get-started/quick-start).

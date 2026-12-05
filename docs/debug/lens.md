@@ -1,0 +1,279 @@
+# Browser Lens
+
+<div class="ld-scopes">
+  <span class="ld-scope is-brand">Laravel</span>
+  <span class="ld-scope is-brand">In-Browser Panel</span>
+</div>
+
+Lens is a panel inside your Laravel pages. It shows what each request of the page did — dumps, queries, logs, jobs, mail, HTTP calls, [Brain workflows](/debug/brain), and [Livewire components](/debug/livewire) — without switching windows.
+
+Queries, jobs, mail, HTTP client calls, and Brain workflows are recorded automatically in Lens, and can also be streamed to the Desktop App via `app.observers.*` in `laradumps.yaml`.
+
+<LensShowcase tab="home" />
+
+Lens ships with the [Laravel package](/get-started/installation). There is nothing extra to install: it runs locally on your machine whenever `APP_DEBUG` is on.
+
+## Turn on everything
+
+Most tabs are off until you enable their observer. To record everything, set all of them and turn on Dumps:
+
+```yaml
+app:
+  observers:
+    dump: true
+lens:
+  observers:
+    gate: true
+    cache: true
+    commands: true
+    scheduled_commands: true
+    livewire: true
+    eloquent: true
+    events: true
+    views: true
+    notifications: true
+    request: true
+```
+
+Each key is explained in [Configuration](/get-started/configuration#lens). Run `php artisan ds:check` to see which ones are on.
+
+## When it shows
+
+Lens is on when all of these are true:
+
+- `APP_DEBUG=true`;
+- the request comes from a browser, not from the console or a test;
+- the response is an HTML page with a `</body>` tag.
+
+Lens answers only pages opened on `localhost`, `127.0.0.1`, `*.test` or `*.localhost`, and never requests that came through a proxy (`X-Forwarded-*` headers). To use it on another local host name, list it under `lens.hosts`:
+
+```yaml
+lens:
+  hosts:
+    - shop.local
+```
+
+On a page with a Content Security Policy, Lens loads only when the policy allows scripts from `'self'` or the response has a nonce.
+
+## Turn it off
+
+```yaml
+lens:
+  enabled: false
+```
+
+To hide it for one browser session only, hold `Shift` and click the **✕** on the pill.
+
+## Open, dock and close
+
+- **Pill**: the button in the bottom-left corner shows the dump and query counts of the page. Click it to open Lens. Drag it to move it.
+- **Dock to the bottom**: keeps the page beside the panel.
+- **Minimize** (`Esc`) folds the docked panel to a bar.
+- **Requests**: the list on the right holds every request of the page: the page itself, AJAX, Livewire and Inertia. `↑` and `↓` move between them. Drag its edge to resize it; double-click the edge to reset.
+- **Pause** on a tab (for example Queries) stops new requests from recording that tab, so the list stops piling up. What is already there stays.
+
+Lens reads nothing while the tab is in the background, even when the page keeps sending AJAX. One read catches up when you come back.
+
+Each page response carries its Lens request id in the `X-LaraDumps-Request` header.
+
+## Tabs
+
+| Tab | What it shows |
+|---|---|
+| **Home** | Counts for the selected request (queries, dumps, Livewire, logs, jobs, mail), **Needs attention** (error responses, failed queries and jobs, error logs, N+1, slow queries) and the slowest requests |
+| **Dumps** | The `ds()` calls of the request |
+| **Logs** | Log entries written during the request |
+| **Queries** | SQL grouped by shape, with time and source (see below) |
+| **Jobs** | Jobs the request queued, and the queries each job ran in the worker |
+| **Mail** | Mail sent, with headers, attachments and a preview at phone, tablet or desktop width |
+| **Brain** | [Brain](https://github.com/r2luna/brain) workflows the request ran, with each action and its payload |
+| **Livewire** | The components of the request, with their state and earlier updates of the same component, shown as soon as Livewire applies them. Hover a row to outline the component on the page. Needs Livewire 4 and `lens.observers.livewire` |
+| **Auth** | Gate and policy checks: ability, result and where it was called. Needs `lens.observers.gate` |
+| **Cache** | Cache reads and writes of the request. Needs `lens.observers.cache` |
+| **Artisan** | Artisan commands and scheduled commands, with their output. Needs `lens.observers.commands` or `lens.observers.scheduled_commands` |
+| **Models** | Eloquent models retrieved, created, updated and deleted per class during the request. Needs `lens.observers.eloquent` |
+| **Events** | Application events dispatched during the request, listener count and payload. Needs `lens.observers.events` |
+| **Views** | Blade views and components rendered during the request and their data keys. Needs `lens.observers.views` |
+| **Notifications** | Notifications sent across channels and broadcasts dispatched during the request. Needs `lens.observers.notifications` |
+| **Request** | Matched route, action, middleware, parameters, headers and session data. Needs `lens.observers.request` |
+| **Timeline** | Unified waterfall of Laravel phases, queries, HTTP calls, cache ops, mails, events and Browser Web Vitals |
+| **Compare** | The latest run against a saved baseline. Shows once a baseline exists |
+
+```yaml
+lens:
+  observers:
+    gate: true
+    cache: true
+    commands: true
+    scheduled_commands: true
+    livewire: true
+    eloquent: true
+    events: true
+    views: true
+    notifications: true
+    request: true
+```
+
+## Queries
+
+<LensShowcase tab="queries" :allow-switch="false" />
+
+- Queries are grouped by shape: values become `?`, so the same query with different values is one row.
+- **N+1**: one shape run with different values from the same place is flagged, with the relation to load when Lens can tell (`Try ->with('product')`).
+- **Duplicates**: identical queries that ran more than once are flagged too.
+- **Slow**: queries slower than `lens.slow_query_ms` (100 ms by default) are flagged.
+- **Limit**: each tab keeps the first 50 entries of a request. The rest are counted, with their time. Raise `lens.max_entries` in `laradumps.yaml` to keep more.
+- **EXPLAIN**: open a query and click **Run EXPLAIN** to see the database plan.
+- Each query links to the file and line that ran it.
+
+## HTTP client
+
+Requests made with Laravel's `Http` client show in **Dumps**, one entry for the request and one for the response. Authorization headers, tokens, passwords, cookies and API keys are replaced with `[redacted]` before they are stored.
+
+## Outside the page
+
+Lens also records work that has no page of its own. These records show in the request list the next time Lens reads (when you open it, focus the tab or the page makes a request):
+
+- **Artisan commands** you run, with what they did. Long-running commands (`queue:work`, `horizon`, `schedule:work`, `serve`, `octane:*`, `reverb:start`, `tinker` and similar) are left out.
+- **Queued jobs** a worker runs, also when no page queued them. A job queued by a command shows under that command.
+- **Requests without a page**, such as API calls, SPA requests or `curl`.
+- **Failing tests**, when you add the extension below.
+
+Lens keeps the last 100 of these records. See [Limits](#limits).
+
+### Failing tests
+
+Add the extension to `phpunit.xml`. Lens then keeps each test that fails or errors, with the queries, logs and dumps it ran. Passing tests are not stored.
+
+```xml
+<extensions>
+    <bootstrap class="LaraDumps\LaraDumps\Lens\LensTests"/>
+</extensions>
+```
+
+## Baseline and compare
+
+Measure a change before you ship it.
+
+1. Open a request of the route and click **Baseline**. Name it, for example `main`.
+2. Change the code, or switch branch, and load the page again.
+3. Open **Compare**: query count, shapes and time of the latest run against the baseline.
+4. **Copy as Markdown** puts the report in your clipboard for an issue, a PR or an AI chat.
+
+To remove a baseline, open it from the **Baseline** button and click **Remove**.
+
+## From the terminal
+
+Lens keeps what it records in `storage/framework/laradumps/lens`, so you can read it with Artisan as well:
+
+```bash
+php artisan lens:requests                      # newest first
+php artisan lens:requests --issues             # N+1, failed query, error status, 50+ queries or 1 s+
+php artisan lens:requests --route="GET /orders"
+php artisan lens:queries {id}                  # the queries of one request, by shape
+php artisan lens:queries {id} --shape=3 --explain
+php artisan lens:compare "GET /orders"         # latest run against its baseline, as Markdown
+```
+
+`lens:compare` exits with `2` while the latest run is worse than the baseline, so a script or CI step can stop on it. Add `--json` for JSON.
+
+With [Laravel Boost](https://github.com/laravel/boost) installed, `php artisan boost:install` adds the `debug-using-lens` skill, which teaches your AI agent to find N+1 queries and regressions with these commands.
+
+## Shortcuts
+
+- `Alt+Shift+L` (`Option+Shift+L` on macOS) opens and closes the drawer.
+- `Ctrl+K` (`Cmd+K`) focuses the request filter.
+
+## Settings
+
+The gear in the panel opens **Settings**. They are saved in your browser and follow you across ports of the same host (`localhost:8000` and `localhost:8001`):
+
+- **Theme**: system, light, dark or terminal.
+- **Tabs**: hide the tabs you never use (Dumps, Logs, Queries, Jobs, Mail, Brain, Livewire, Cache, Artisan, Auth).
+- **Dark brightness** and **light warmth**.
+
+## Limits
+
+Lens keeps its work small so a page stays fast:
+
+- Each tab keeps up to 50 items per request, and a request keeps up to 300 in total, so a burst of queries cannot push dumps or logs out. When a tab is over its limit, the tab says how many were left out.
+- A payload larger than 256 KB is shortened and marked with a **truncated** badge.
+- A page stops recording at 2 MB, and the drawer says so.
+- Records live for 10 minutes, up to 100 per page.
+- While the drawer is open, Lens reads new records every 5 seconds.
+
+## Cookies
+
+Lens sets cookies on your local host, only while `APP_DEBUG=true` and Lens is on:
+
+| Cookie | Lifetime | Purpose |
+|---|---|---|
+| `laradumps_lens_page` | session | Identifies the open page, so its requests are grouped. |
+| `laradumps_lens_browser` | 1 year | Identifies your browser. |
+
+Lens also keeps small cookies for its own state, such as `laradumps_lens_off` (paused) and `laradumps_lens_mute` (muted tabs). Responses carry a `Server-Timing` header with the time spent in Laravel and in Lens, which you can read in your browser's network tab. Nothing leaves your machine.
+
+## Custom screens (Adapter)
+
+Packages and applications can add their own dynamic tabs to Lens without rebuilding the frontend. Lens renders `kv`, `table`, `timeline` and `tree` blocks automatically, with search filtering and expandable row details.
+
+### Push data during a request
+
+```php
+use LaraDumps\LaraDumps\Lens\Lens;
+
+Lens::screen('billing', label: 'Billing', icon: 'credit-card')
+    ->kv([
+        'Customer' => $user->email,
+        'Plan' => 'Enterprise',
+    ], 'Account')
+    ->row(
+        cells: ['invoice.paid', '$49.00'],
+        detail: $invoicePayload,
+        badge: 'success',
+        duration: 12.4,
+        columns: ['Event', 'Amount'],
+    );
+```
+
+Available blocks on `LensScreen`:
+
+- `kv(array $items, ?string $title = null)`: key-value pairs (objects/arrays render as expandable trees).
+- `table(string $title, array $columns, array $rows)` / `row(...)`: searchable table with optional `badge` (`info`, `success`, `warning`, `error`), `duration` (ms) and clickable `detail`.
+- `timeline(string $title, array $entries)`: chronological list with `label`, `tag`, `badge`, `ms` and `detail`.
+- `dump(string $title, mixed $value)`: renders any value with the dump tree.
+- `live(string $title, string $event, ?string $path = null, array $columns = [], ?string $request = null)`: a block the drawer fills from a browser event while it is open, for values that only exist in the page (timers, players, client state). Lens listens to `$event` on `window`, reads `event.detail` at `$path`, and shows a list as a table or an object as key/value rows. When `$request` is set, Lens dispatches that event every second so the page can answer. A column can be a label or `['label' => 'Time', 'format' => 'duration']` (`duration` for seconds, `datetime`).
+
+```php
+$screen->live('Time on page', 'tracker-data-update', 'trackers', [
+    'timeSpentSeconds' => ['label' => 'Time', 'format' => 'duration'],
+    'url' => 'URL',
+], request: 'get-tracker-data');
+```
+
+The page answers with `window.dispatchEvent(new CustomEvent('tracker-data-update', { detail: { trackers: [...] } }))`. Request handlers (`get-tracker-data`) only fire while the Lens drawer or tab is open and visible, and must be read-only (never mutate host app state). Live blocks need the drawer in the page: a popped-out window does not receive page events.
+
+### Register an adapter in a ServiceProvider
+
+For reusable packages, implement `LaraDumps\LaraDumps\Lens\LensScreenAdapter` (or pass a closure) to `Lens::extend()`. It runs once per recorded request:
+
+```php
+use LaraDumps\LaraDumps\Lens\{Lens, LensScreen, LensScreenAdapter};
+
+class InertiaAdapter implements LensScreenAdapter
+{
+    public function id(): string
+    {
+        return 'inertia';
+    }
+
+    public function build(LensScreen $screen): void
+    {
+        $screen->label('Inertia')->icon('layers')
+            ->kv(['Component' => 'Checkout/Show'])
+            ->dump('Props', ['cart' => 3]);
+    }
+}
+
+Lens::extend('inertia', InertiaAdapter::class);
+```

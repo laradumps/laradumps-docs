@@ -1,5 +1,10 @@
 # Xdebug
 
+<div class="ld-scopes">
+  <span class="ld-scope is-brand">Step Debugger</span>
+  <span class="ld-scope">Desktop App</span>
+</div>
+
 LaraDumps shows Xdebug breakpoints in the app, with run, step over, step into, stop and expression evaluation. It is not a full Xdebug client: it only reacts to a session that Xdebug starts.
 
 ## Requirements
@@ -55,8 +60,8 @@ xdebug:
 In Docker or WSL, set the paths so LaraDumps can open the right files:
 
 ```yaml
-app:
+project:
     workdir: /var/www/html/
-    project_path: /Users/taylor/Code/shop
-    wsl_config: wsl+Ubuntu
+    path: /Users/taylor/Code/shop
+    wsl: wsl+Ubuntu
 ```

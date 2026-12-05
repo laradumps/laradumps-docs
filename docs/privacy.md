@@ -1,41 +1,34 @@
 # Privacy Policy
 
-Last updated: November 21, 2026
+<div class="ld-scopes">
+  <span class="ld-scope is-brand">100% Local</span>
+  <span class="ld-scope">Zero Telemetry</span>
+</div>
 
-This policy covers the LaraDumps desktop app, including the version distributed through the Microsoft Store.
+Last updated: December 2026
 
-## Short version
+This policy covers the LaraDumps Desktop App (including Store distributions) and Browser Lens.
 
-- LaraDumps runs on your computer and works without an account.
-- It does not collect, send or sell personal data. There is no telemetry, analytics or advertising.
-- The dumps you send to the app stay on your computer.
+## Summary
+
+- LaraDumps runs locally on your machine without an account.
+- It collects zero telemetry, analytics, or advertising identifiers.
+- Every dump, query, log, and profile stays on your computer.
 
 ## What the app processes
 
-LaraDumps receives debug output (dumps, queries, logs, mail previews) that your own PHP applications send to it over a local connection on your machine. This data is shown in the app and kept on your computer only. It is never sent to us or to third parties.
-
-The app stores its settings, such as window size, theme and project paths, locally on your computer.
+LaraDumps receives debug payloads sent by your local applications over `127.0.0.1:9191` (`/v5/ingest`). Window state, shortcuts, editor preferences, and project paths are stored locally on your machine and never transmitted externally.
 
 ## Network access
 
-The app listens on a local port so your PHP applications can reach it. It does not send your data anywhere.
+- The Desktop App listens locally for incoming payloads from your projects and optional SSH tunnels you initiate.
+- Store builds receive updates through the operating system store; GitHub builds may check GitHub Releases for newer versions.
+- External documentation or GitHub links open in your default browser.
 
-The Microsoft Store version does not check for updates on its own; updates are delivered by the Microsoft Store. Other versions may check GitHub for a newer release, which sends only a standard request to GitHub.
+## Browser Lens
 
-Links in the app, such as the documentation or GitHub pages, open in your web browser and are subject to the privacy policies of those sites.
-
-## Data sharing
-
-We do not share, sell or transfer any data, because the app does not collect any.
-
-## Children
-
-LaraDumps is a developer tool and is not directed at children.
-
-## Changes
-
-If this policy changes, the new version will be published on this page with a new date.
+Browser Lens executes inside your local Laravel application only when `APP_DEBUG=true` on allowed hosts. It sets two local cookies (`laradumps_lens_page` and `laradumps_lens_browser`), adds a `Server-Timing` header, and stores request traces inside your local `storage/` directory.
 
 ## Contact
 
-Questions about this policy: open an issue at [github.com/laradumps/app](https://github.com/laradumps/app/issues).
+Questions? Open an issue at [`github.com/laradumps/app`](https://github.com/laradumps/app/issues).
