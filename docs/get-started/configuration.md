@@ -1,72 +1,126 @@
 # Configuration
 
-Settings live in `laradumps.yaml` in your project root. Create it with `php artisan ds:init $(pwd)` (see [Installation](/get-started/installation)).
+<div class="ld-scopes">
+  <span class="ld-scope is-brand">laradumps.yaml</span>
+  <span class="ld-scope">Format v3</span>
+</div>
 
-In the app, click the signal icon to list your projects, toggle their settings and remove them.
+LaraDumps reads `laradumps.yaml` from your project root. Create it with `php artisan ds:init` (Laravel) or `vendor/bin/laradumps init` (Core PHP).
 
-::: warning
-Options change between package versions. Keep the app and packages up to date.
+## Minimal example
+
+```yaml
+version: 3
+app:
+  host: 127.0.0.1
+  port: 9191
+  observers:
+    dump: false
+    original_dump: true
+lens:
+  enabled: true
+  slow_query_ms: 100
+```
+
+Settings you toggle inside the Desktop App or CLI are saved straight back into this file.
+
+## Connection & Project (`app` / `project`)
+
+| Key | Default | Meaning |
+|---|---|---|
+| `app.host` | `127.0.0.1` | Host where the Desktop App listens. Use `host.docker.internal` inside Docker on macOS/Windows. |
+| `app.fallback_host` | `host.docker.internal` | Secondary host tried when `app.host` cannot be reached. |
+| `app.port` | `9191` | HTTP port used by `/v5/ingest`. |
+| `app.token` | — | Optional shared token when connecting over SSH or a non-local server (`X-LaraDumps-Token`). |
+| `app.in_testing` | `false` | Keep dumps enabled while Pest or PHPUnit runs. |
+| `project.path` | — | Local project directory so editor links map cleanly from containers or VMs. |
+| `project.workdir` | `/var/www/html` | Container working directory mapped to `project.path`. |
+| `project.wsl` | — | WSL distro identifier (e.g. `wsl+Ubuntu`) when running PHP inside WSL on Windows. |
+
+```yaml
+project:
+  path: /Users/taylor/code/acme-shop
+  workdir: /var/www/html
+```
+
+::: info WSL on Windows
+Run `wsl -l -v` to list your distro name and `pwd` inside your project folder:
+```yaml
+project:
+  path: C:\code\acme-shop
+  wsl: wsl+Ubuntu
+```
 :::
 
-## Hosts
+## UI & Payload Limits (`ui`)
 
-`app.primary_host` is the address where the app listens. `app.secondary_host` is a fallback tried when the primary host is unreachable.
+| Key | Default | Meaning |
+|---|---|---|
+| `ui.raise_app` | `false` | Bring the Desktop App to the foreground on every dump. Skip once with `ds()->quiet()`. |
+| `ui.auto_launch` | `false` | macOS: launch the Desktop App automatically if closed when `ds()` runs. |
+| `ui.sleep` | `0` | Seconds to pause PHP after sending each dump. |
+| `ui.grouped_dumps` | `false` | Combine `ds($a, $b)` into a single dump entry instead of one per argument. |
+| `ui.color_in_screen` | `false` | Route `info()`, `success()`, `danger()`, and `warning()` to matching screen tabs. |
+| `ui.max_items` | `2500` | Maximum array items or object properties serialized per dump. |
+| `ui.max_string` | `50000` | Maximum characters kept per string before truncation. |
+| `ui.code_snippet.above` / `below` | `7` / `3` | Lines of source context attached around each `ds()` call. |
 
-```yaml
-app:
-  primary_host: 127.0.0.1
-  secondary_host: host.docker.internal
-  port: 9191
+## Desktop App Observers (`app.observers`)
+
+Control what Laravel events are forwarded straight to the Desktop App:
+
+| Key | Default | Meaning |
+|---|---|---|
+| `app.observers.dump` | `false` | Forward Laravel's built-in `dump()` and `dd()` calls to the Desktop App. |
+| `app.observers.original_dump` | `true` | Keep standard `dump()` output in the browser or terminal alongside LaraDumps. |
+| `app.observers.queries` | `false` | Stream executed SQL queries to the Desktop App. |
+| `app.observers.jobs` | `false` | Stream queued jobs (`Processing`, `Processed`, `Failed`) to the Desktop App. |
+| `app.observers.mail` | `false` | Capture sent mailables in the Desktop App. |
+| `app.observers.brain` | `false` | Capture `Brain\Workflows` and `Brain\Actions` events in the Desktop App. |
+| `app.observers.http` | `false` | Capture outgoing Laravel `Http` client requests in the Desktop App. |
+| `app.observers.logs.*` | enabled | Filter Laravel log levels forwarded to the Desktop App (`info`, `warning`, `error`, `debug`, `critical`, `notice`, `emergency`, `alert`, `vendor`, `deprecated_message`, `boost_info`). |
+| `app.observers.profiler.*` | disabled | Profiler switches and `capture.*` categories. See [Profiler](/debug/profiler#settings). |
+
+## Browser Lens (`lens`)
+
+Lens records **Dumps**, **Queries**, **Logs**, **Jobs**, **Mail**, **Brain**, and **HTTP** automatically when `lens.enabled` is `true`. Enable the remaining observers individually:
+
+| Key | Default | Meaning |
+|---|---|---|
+| `lens.enabled` | `true` | Turn off Lens injection globally with `false`. |
+| `lens.hosts` | `[]` | Extra local hostnames allowed to render Lens (e.g. `acme-shop.local`). |
+| `lens.slow_query_ms` | `100` | Threshold in milliseconds for flagging slow queries. |
+| `lens.max_entries` | `50` | Max entries stored per tab per request (up to `1000`). |
+| `lens.max_total_entries` | `300` | Max entries stored across all tabs per request (up to `5000`). |
+| `lens.observers.gate` | `false` | Record authorization checks in the **Auth** tab. |
+| `lens.observers.cache` | `false` | Record cache hits, misses, and writes in the **Cache** tab. |
+| `lens.observers.commands` | `false` | Record Artisan commands in the **Artisan** tab. |
+| `lens.observers.scheduled_commands` | `false` | Record scheduled tasks in the **Artisan** tab. |
+| `lens.observers.livewire` | `false` | Record Livewire and Volt state in the **Livewire** tab. |
+| `lens.observers.eloquent` | `false` | Record model hydrations and saves in the **Models** tab. |
+| `lens.observers.events` | `false` | Record dispatched Laravel events in the **Events** tab. |
+| `lens.observers.views` | `false` | Record rendered Blade views in the **Views** tab. |
+| `lens.observers.notifications` | `false` | Record dispatched notifications in the **Notifications** tab. |
+| `lens.observers.request` | `false` | Record full request headers, payload, and session in the **Request** tab. |
+
+## Migrating from Format 1 or 2
+
+Upgrade legacy config files automatically:
+
+```bash
+vendor/bin/laradumps migrate
 ```
 
-| Environment | Host |
+The command backs up your old file to `laradumps.yaml.bak` (and adds it to `.gitignore`) while converting top-level `observers.*`, `logs.*`, and `profiler.*` blocks into format 3.
+
+| Previous Key | Format 3 Key |
 |---|---|
-| Default | `127.0.0.1` |
-| Docker or Sail | `host.docker.internal` |
-| Homestead (VirtualBox or Parallels) | `10.211.55.2` |
-| WSL | the WSL IP (see below) |
-
-On Linux, Docker does not map `host.docker.internal` automatically. See [laravel/sail#222](https://github.com/laravel/sail/pull/222).
-
-### WSL
-
-If your project runs inside WSL (for example `php artisan serve`), use the WSL IP as the host. Run `ipconfig` in PowerShell and read `IPv4 Address` under `Ethernet adapter vEthernet (WSL)`.
-
-```yaml
-app:
-  primary_host: 172.21.48.1
-```
-
-The IP changes on every restart. Update the file when it does.
-
-## Open files from WSL
-
-To open files in VS Code Remote WSL, set the project path and distro name:
-
-```yaml
-app:
-  project_path: C:\dan\projects\
-  wsl_config: wsl+Ubuntu
-```
-
-Find the distro with `wsl -l -v`. Find the path with `pwd` inside your WSL project folder.
-
-## Auto-invoke
-
-When `observers.auto_invoke_app` is `true`, the app opens and takes focus on every new dump. It is `false` by default.
-
-```yaml
-observers:
-  auto_invoke_app: true
-```
-
-Send a [quiet dump](/debug/php#quiet-dump) to skip this for a single call.
-
-## macOS auto-launch
-
-Opens the app if it is not running when you call `ds()`:
-
-```yaml
-config:
-  macos_auto_launch: true
-```
+| `app.primary_host` / `app.secondary_host` | `app.host` / `app.fallback_host` |
+| `app.project_path` / `app.workdir` / `app.wsl_config` | `project.path` / `project.workdir` / `project.wsl` |
+| `config.*` (`sleep`, `macos_auto_launch`, `grouped_dumps`, `color_in_screen`) | `ui.*` |
+| `observers.auto_invoke_app` | `ui.raise_app` |
+| `observers.enabled_in_testing` | `app.in_testing` |
+| `slow_queries.threshold_in_ms` | `lens.slow_query_ms` |
+| `logs.*` / `profiler.*` | `app.observers.logs.*` / `app.observers.profiler.*` |
+| `observers.gate`, `cache`, `commands`, `scheduled_commands`, `livewire` | `lens.observers.*` |
+| `observers.queries`, `mail`, `http`, `brain` | `app.observers.*` |

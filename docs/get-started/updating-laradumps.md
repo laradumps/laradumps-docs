@@ -1,17 +1,32 @@
-# Updating LaraDumps
+# Updating
 
-The app checks for updates on start and tells you when a new version is out.
+<div class="ld-scopes">
+  <span class="ld-scope is-brand">Desktop App</span>
+  <span class="ld-scope">Composer</span>
+</div>
 
-## Desktop app
+Keep both the Desktop App and the Composer package on the same major version (`v5`) so `/v5/ingest` payloads stay aligned.
 
-- **Linux and Windows**: accept the prompt. The app downloads and installs the update.
-- **macOS**: accept the prompt. The app downloads the `.dmg` and opens it. Drag LaraDumps into `Applications` to replace the old version.
-- **Homebrew**: run `brew upgrade --cask laradumps`.
+## Update the Desktop App
 
-## PHP packages
+Download the latest release from [GitHub Releases](https://github.com/laradumps/app/releases/latest) or upgrade via Homebrew on macOS:
 
 ```bash
-composer update laradumps/laradumps --dev
+brew upgrade --cask laradumps/app/laradumps
 ```
 
-Use `laradumps/laradumps-core` for non-Laravel projects. Keep the app and the packages on recent versions: new `laradumps.yaml` options need a matching app.
+## Update the PHP package
+
+:::tabs
+== Minor / patch update
+```bash
+composer update laradumps/laradumps
+```
+
+== Upgrading from v4 to v5
+```bash
+composer require laradumps/laradumps:^5 --dev -W
+```
+
+Then run `vendor/bin/laradumps migrate` or see the full [Upgrade Guide](/news-coverage/upgrade-guide).
+:::

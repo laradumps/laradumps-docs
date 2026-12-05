@@ -1,4 +1,11 @@
-# Reference sheet
+# Cheat Sheet
+
+<div class="ld-scopes">
+  <span class="ld-scope is-brand">PHP</span>
+  <span class="ld-scope">Laravel</span>
+  <span class="ld-scope">Artisan</span>
+  <span class="ld-scope">Pest</span>
+</div>
 
 Every helper and method, with a link to the page that explains it.
 
@@ -11,7 +18,7 @@ Every helper and method, with a link to the page that explains it.
 | `dsd($a)` | Alias for dump and die | [Dump and die](/debug/php#dump-and-die) |
 | `dsq($a)` | Dump without bringing the app forward | [Quiet dump](/debug/php#quiet-dump) |
 | `->label('Name')` | Name the dump | [Label](/debug/php#label) |
-| `->toScreen('name', $raiseIn)` | Send to a screen; optional delay in seconds | [Screens](/debug/php#screens) |
+| `->toScreen('name')` | Send to a screen | [Screens](/debug/php#screens) |
 | `->s('name')` | Alias for `toScreen()` | [Screens](/debug/php#screens) |
 | `->toScreenWindow('name')` | Send to a screen in a new window | [Screens](/debug/php#screens) |
 | `->w('name')` | Alias for `toScreenWindow()` | [Screens](/debug/php#screens) |
@@ -25,7 +32,7 @@ Every helper and method, with a link to the page that explains it.
 | `ds()->time('ref')`, `ds()->stopTime('ref')` | Measure execution time | [Time](/debug/php#time) |
 | `ds()->table($data, 'name')` | Show data in a searchable table | [Table](/debug/php#table) |
 | `->isJson()` | Validate and format a JSON string | [JSON](/debug/php#json) |
-| `->contains('text', caseSensitive: false, wholeWord: false)` | Check if the dump contains a string | [Contains](/debug/php#contains) |
+| `->contains('text', caseSensitive: false, wholeWord: false)` | Check if the dump contains a string; result shows under the dump | [Contains](/debug/php#contains) |
 | `ds()->phpinfo()` | Show PHP settings | [PHPInfo](/debug/php#phpinfo) |
 | `ds()->benchmark(...$closures)` | Time closures and flag the fastest | [Benchmark](/debug/php#benchmark) |
 
@@ -39,26 +46,23 @@ Every helper and method, with a link to the page that explains it.
 | `collect($items)->ds()` | Dump a collection and keep chaining | [Macros and Blade](/debug/laravel#macros-and-blade) |
 | `User::query()->ds()` | Dump an Eloquent builder's query | [Macros and Blade](/debug/laravel#macros-and-blade) |
 | `@ds($var)` | Dump from a Blade view | [Macros and Blade](/debug/laravel#macros-and-blade) |
-| `ds()->queriesOn('label')`, `ds()->queriesOff()` | Start and stop capturing SQL queries | [Queries](/debug/laravel#queries) |
 | `ds()->markdown('# Hello')` | Render markdown as HTML | [Table and Markdown](/debug/laravel#table-and-markdown) |
 | `ds()->mailable(new TestMail())` | Show mail details and an HTML preview | [Mail](/debug/laravel#mail) |
-| `ds()->httpOn('label')`, `ds()->httpOff()` | Start and stop capturing HTTP client requests | [HTTP client](/debug/laravel#http-client) |
-| `ds()->commandsOn('label')`, `ds()->commandsOff()` | Start and stop capturing Artisan commands | [Artisan commands](/debug/laravel#artisan-commands) |
-| `ds()->scheduledCommandOn('label')`, `ds()->scheduledCommandOff()` | Start and stop capturing scheduled commands | [Scheduled commands and gates](/debug/laravel#scheduled-commands-gates-and-jobs) |
-| `ds()->gateOn('label')`, `ds()->gateOff()` | Start and stop capturing gate and policy checks | [Scheduled commands and gates](/debug/laravel#scheduled-commands-gates-and-jobs) |
-| `ds()->cacheOn('label')`, `ds()->cacheOff()` | Start and stop capturing cache events | [Cache](/debug/laravel#cache) |
 | `ds()->withContext('key')` | Show Laravel Context, optionally filtered by key | [Context](/debug/laravel#context) |
-| `ds()->startProfile('label')`, `ds()->stopProfile()` | Start and stop a profile | Not documented yet |
-| `ds()->profile($callback, 'label')` | Profile a closure and return its result | Not documented yet |
-| `ds()->measure($name, $callback, $type, $metadata)` | Measure a closure inside a profile | Not documented yet |
-| `ds()->flushProfile()`, `ds()->captureProfileForTermination()` | Send or finalize the current profile data | Not documented yet |
+| `ds()->startProfile('label')`, `ds()->stopProfile()` | Start and stop a profile | [Profiler](/debug/profiler) |
+| `ds()->profile($callback, 'label')` | Profile a closure and return its result | [Profile a block](/debug/profiler#profile-a-block) |
+| `ds()->measure($name, $callback, $type, $metadata)` | Measure a closure inside a profile | [Name your own spans](/debug/profiler#name-your-own-spans) |
+| `ds()->flushProfile()`, `ds()->captureProfileForTermination()` | Send or finalize the current profile data | [Advanced](/debug/profiler#advanced) |
 
-## Livewire and Volt
+## Artisan
 
-| Call | Description | Details |
+| Command | Description | Details |
 |---|---|---|
-| `#[Ds]` | Listen to a Livewire component | [Pin a component](/debug/livewire#pin-a-component) |
-| `booted(fn () => ds($this))` | Listen to a Volt component | [Pin a Volt component](/debug/livewire#pin-a-volt-component) |
+| `php artisan ds:init` | Create `laradumps.yaml` | [Installation](/get-started/installation) |
+| `php artisan ds:check` | Check project connection and environment | [Installation](/get-started/installation) |
+| `php artisan lens:requests` | List requests captured by Browser Lens | [Browser Lens](/debug/lens) |
+| `php artisan lens:queries` | Inspect SQL shapes and run `EXPLAIN` | [Browser Lens](/debug/lens) |
+| `php artisan lens:compare` | Diff latest run against saved baseline | [Browser Lens](/debug/lens) |
 
 ## Pest
 

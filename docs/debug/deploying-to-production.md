@@ -1,4 +1,9 @@
-# Deploying to production
+# Production Check
+
+<div class="ld-scopes">
+  <span class="ld-scope is-brand">CI / CD</span>
+  <span class="ld-scope">PHP &amp; Laravel</span>
+</div>
 
 `ds()` is a development tool. Run `check` before you deploy to find any call you left behind.
 
@@ -35,9 +40,9 @@ Add a Composer script and call it from your pipeline.
 
 ```json
 "scripts": {
-    "ds:check": "@php vendor/bin/laradumps check --dir=app,routes,config --text=dump,dd",
+    "ds:scan": "@php vendor/bin/laradumps check --dir=app,routes,config --text=dump,dd",
     "verify": [
-        "@ds:check"
+        "@ds:scan"
     ]
 }
 ```
