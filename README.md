@@ -1,54 +1,32 @@
 <p align="center">
-  <img src="./docs/_media/logo.png" height="128" alt="" />
+  <img src="./docs/public/icon.svg" height="96" alt="LaraDumps Logo" />
 </p>
 <h1 align="center">LaraDumps Documentation</h1>
-<div align="center">
-  <h4><a href="https://laradumps.dev/get-started/installation.html" target="_blank">Download the App</a></h4>
-  <sub>Available for Windows, Linux and macOS.</sub>
-  <br />
-  <br />
-  <p>
-    <a href="https://laradumps.dev"> 📚 Documentation </a>
-  </p>
-</div>
- <br/>
+<p align="center">
+  Desktop debugger and in-browser Lens inspector for PHP, Laravel, JavaScript, and Go.
+</p>
+<p align="center">
+  <a href="https://laradumps.dev/get-started/introduction">Documentation</a> ·
+  <a href="https://laradumps.dev/get-started/installation">Download App</a> ·
+  <a href="https://laradumps.dev/debug/lens">Browser Lens</a>
+</p>
 
-### 👋 Hello Dev,
+## Local Development
 
-<br/>
+```bash
+npm install
+npm run docs:dev
+```
 
-LaraDumps is a modern, feature-rich debugging tool that makes PHP development a breeze.
+## Build
 
-When using LaraDumps, the outcome of your debug dump is presented in a separate desktop application rather than in your browser or command-line interface, ensuring that your application flow remains uninterrupted.
+```bash
+npm run docs:build
+```
 
-### Key Features
+## Credits
 
-LaraDumps goes beyond dumping variables. In addition to functions similar to `dump()` and `dd()`, LaraDumps provides tools for validating JSON, searching for substrings, clocking execution time, and a convenient way to view `phpinfo()` output.
-
-Among other functionalities, you can debug Laravel features like Livewire/Volt components and inspect Eloquent Models, Collections, and Stringable classes. LaraDumps also integrates with Pest PHP, assisting you while writing tests.
-
-The desktop application can monitor and display SQL queries and slow queries, logs, exceptions, mail, executed jobs, authorization gates, Artisan commands, scheduled commands, cache, and [much more...](https://laradumps.dev/debug/reference-sheet.html)
-
-<br/>
-
-### Get Started
-
-#### Installation
-
-Please take a moment to check our [installation page](https://laradumps.dev/get-started/installation.html) at our documentation website.
-
-<br/>
-
-### Contributing
-
-Please see [CONTRIBUTING.md](./CONTRIBUTING.md) for instructions on how to set up and work on this repository.
-
-### Credits
-
-LaraDumps is a free open-source project, and it was inspired by [Spatie Ray](https://github.com/spatie/ray).
+LaraDumps is open-source and inspired by [Spatie Ray](https://github.com/spatie/ray).
 
 - Author: [Luan Freitas](https://github.com/luanfreitasdev)
-
-- Logo by [Vitor S. Rodrigues](https://github.com/vs0uz4)
-
-- Thanks to all [contributors](http://github.com/laradumps/laradumps/contributors)
+- Logo: [Vitor S. Rodrigues](https://github.com/vs0uz4)

@@ -1,105 +1,124 @@
 import { defineConfig } from 'vitepress'
 import { tabsMarkdownPlugin } from 'vitepress-plugin-tabs'
 
-// https://vitepress.dev/reference/site-config
+const title = 'LaraDumps'
+const description =
+  'A desktop debugger and in-browser Lens panel for PHP and Laravel. Inspect dumps, SQL queries, Livewire components, Brain workflows, logs, Xdebug, and profiles without stopping your app.'
+const url = 'https://laradumps.dev'
+const ogImage = `${url}/web_icon.png`
+
 export default defineConfig({
-  ignoreDeadLinks: true,
-  title: "LaraDumps",
-  description: "A LaraDumps Docs",
-  head: [
-    ['link', { rel: 'preconnect', href: 'https://fonts.googleapis.com' }],
-    ['link', { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' }],
-    ['link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..600&display=swap' }],
-    [
-      'link',
-      {
-        rel: 'icon',
-        type: 'image/png',
-        sizes: '32x32',
-        href: `/web_icon.png`,
-      },
-    ],
-    ['meta', { name: 'og:title', content: 'LaraDumps'}],
-    ['meta', { name: 'og:description', content: 'Welcome to LaraDumps, a friendly app designed to boost your PHP coding and debugging experience.'}],
-    ['meta', { name: 'application-name', content: 'LaraDumps' }],
-    ['meta', { name: 'apple-mobile-web-app-title', content: 'LaraDumps' }],
-    ['meta', { name: 'apple-mobile-web-app-status-bar-style', content: 'black' }],
-    ['meta', { name: 'theme-color', content: '#14171d' }],
-  ],
+  title,
+  description,
+  lang: 'en-US',
+  lastUpdated: false,
+  cleanUrls: true,
+  ignoreDeadLinks: false,
+  appearance: 'dark',
+
   markdown: {
-    toc: {
-      level: [2, 2],
+    theme: {
+      light: 'github-light',
+      dark: 'github-dark',
     },
     config(md) {
       md.use(tabsMarkdownPlugin)
     },
-    anchor: { level: [1, 2, 3] },
   },
-  appearance: 'dark',
-  lang: 'en-US',
-  themeConfig: {
-    outline: [2, 3],
-    logo: '/web_icon.png',
-    siteTitle: 'LaraDumps',
-    nav: [
-      { text: 'Docs', link: '/get-started/what-is-laradumps.md', activeMatch: '^/(get-started|debug|news-coverage)/' },
+
+  head: [
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/icon.svg' }],
+    ['link', { rel: 'icon', type: 'image/png', href: '/web_icon.png' }],
+    ['link', { rel: 'preconnect', href: 'https://fonts.googleapis.com' }],
+    ['link', { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' }],
+    [
+      'link',
       {
-        text: 'Release Notes',
-        link: 'https://github.com/laradumps/app/releases',
+        rel: 'stylesheet',
+        href: 'https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap',
       },
     ],
-    sidebar: [
-      {
-        text: 'Get Started',
-        items: [
-          { text: 'What is LaraDumps?', link: '/get-started/what-is-laradumps.md' },
-          { text: 'Installation', link: '/get-started/installation.md' },
-          { text: 'Updating LaraDumps', link: '/get-started/updating-laradumps.md' },
-          { text: 'Configuration', link: '/get-started/configuration.md' },
-          { text: 'Remote Servers (SSH)', link: '/get-started/ssh.md' },
-        ],
-        collapsed: false
+    ['meta', { property: 'og:type', content: 'website' }],
+    ['meta', { property: 'og:site_name', content: title }],
+    ['meta', { property: 'og:title', content: title }],
+    ['meta', { property: 'og:description', content: description }],
+    ['meta', { property: 'og:url', content: url }],
+    ['meta', { property: 'og:image', content: ogImage }],
+    ['meta', { name: 'twitter:card', content: 'summary' }],
+    ['meta', { name: 'twitter:title', content: title }],
+    ['meta', { name: 'twitter:description', content: description }],
+    ['meta', { name: 'twitter:image', content: ogImage }],
+  ],
+
+  themeConfig: {
+    logo: '/icon.svg',
+    siteTitle: 'LaraDumps',
+
+    search: {
+      provider: 'local',
+      options: {
+        detailedView: true,
       },
-      {
-        text: 'Debug Tools & Integrations',
-        items: [
-          { text: 'Introduction', link: '/debug/introduction.md' },
-          { text: 'PHP', link: '/debug/php.md' },
-          { text: 'Laravel', link: '/debug/laravel.md' },
-          { text: 'Livewire/Volt', link: '/debug/livewire.md' },
-          { text: 'Pest PHP', link: '/debug/pest.md' },
-          { text: 'Xdebug', link: '/debug/xdebug.md' },
-          { text: 'Deploying to production', link: '/debug/deploying-to-production.md' },
-          { text: 'MCP Server', link: '/debug/mcp-server.md'  },
-          { text: 'Reference sheet', link: '/debug/reference-sheet.md' },
-        ],
-        collapsed: false
-      },
-      {
-        text: 'Project',
-        items: [
-          { text: 'Release Notes', link: '/news-coverage/release-notes.md' },
-          { text: 'Upgrade Guide', link: '/news-coverage/upgrade-guide.md' },
-          { text: 'Support & Source Code', link: '/news-coverage/support-and-sourcecode.md' },
-        ],
-        collapsed: false
-      },
+    },
+
+    nav: [
+      { text: 'Docs', link: '/get-started/introduction', activeMatch: '^/(get-started|debug)/' },
+      { text: 'Browser Lens', link: '/debug/lens', activeMatch: '^/debug/lens' },
+      { text: 'Release Notes', link: '/news-coverage/release-notes', activeMatch: '^/news-coverage/' },
     ],
 
     socialLinks: [
       { icon: 'github', link: 'https://github.com/laradumps/laradumps' },
-      { icon: 'twitter', link: 'https://twitter.com/luanfreitasdev' },
     ],
-    footer: {
-      message: 'Created by Luan Freitas',
-      copyright: 'MIT licensed. Free and open source.',
-    },
+
     editLink: {
-      pattern: 'https://github.com/laradumps/laradumps-docs/edit/2x/docs/:path',
-      text: 'Edit this page on GitHub'
-    }
+      pattern: 'https://github.com/laradumps/laradumps-docs/edit/main/docs/:path',
+      text: 'Edit this page on GitHub',
+    },
+
+    footer: {
+      message: 'Released under the MIT License.',
+      copyright: '© LaraDumps',
+    },
+
+    sidebar: [
+      {
+        text: 'Getting Started',
+        items: [
+          { text: 'Introduction', link: '/get-started/introduction' },
+          { text: 'Installation', link: '/get-started/installation' },
+          { text: 'Quick Start', link: '/get-started/quick-start' },
+          { text: 'Configuration', link: '/get-started/configuration' },
+          { text: 'The Desktop App', link: '/get-started/the-app' },
+          { text: 'SSH Tunneling', link: '/get-started/ssh' },
+          { text: 'Updating', link: '/get-started/updating-laradumps' },
+        ],
+      },
+      {
+        text: 'Debugging',
+        items: [
+          { text: 'PHP Helpers', link: '/debug/php' },
+          { text: 'Laravel & Blade', link: '/debug/laravel' },
+          { text: 'Browser Lens', link: '/debug/lens' },
+          { text: 'Livewire & Volt', link: '/debug/livewire' },
+          { text: 'Brain Workflows', link: '/debug/brain' },
+          { text: 'Profiler', link: '/debug/profiler' },
+          { text: 'Xdebug', link: '/debug/xdebug' },
+          { text: 'Pest & Testing', link: '/debug/pest' },
+          { text: 'Production Check', link: '/debug/deploying-to-production' },
+          { text: 'MCP Server', link: '/debug/mcp-server' },
+          { text: 'JS & Go SDKs', link: '/debug/js-and-go' },
+          { text: 'Cheat Sheet', link: '/debug/reference-sheet' },
+        ],
+      },
+      {
+        text: 'Project',
+        items: [
+          { text: 'Release Notes', link: '/news-coverage/release-notes' },
+          { text: 'Upgrade Guide', link: '/news-coverage/upgrade-guide' },
+          { text: 'Support & Source Code', link: '/news-coverage/support-and-sourcecode' },
+        ],
+      },
+    ],
   },
-  sitemap: {
-    hostname: 'https://laradumps.dev'
-  }
 })

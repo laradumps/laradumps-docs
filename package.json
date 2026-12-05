@@ -9,13 +9,16 @@
     "docs:preview": "vitepress preview docs"
   },
   "devDependencies": {
-    "vitepress": "^1.6.3",
-    "vitepress-plugin-tabs": "^0.6.0"
+    "vitepress": "^1.6.4",
+    "vitepress-plugin-tabs": "^0.9.1"
   },
   "dependencies": {
-    "@tailwindcss/postcss": "^4.1.5",
-    "floating-vue": "^5.2.2",
-    "postcss": "^8.5.28",
-    "tailwindcss": "^4.1.5"
+    "@tailwindcss/postcss": "^4.3.5",
+    "floating-vue": "^5.4.0",
+    "postcss": "^8.5.32",
+    "tailwindcss": "^4.3.5"
+  },
+  "overrides": {
+    "vite": "^6.4.6"
   }
 }
