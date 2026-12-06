@@ -188,12 +188,12 @@ With [Laravel Boost](https://github.com/laravel/boost) installed, `php artisan b
 
 ## Settings
 
-The gear in the panel opens **Settings**. They are saved in your browser and follow you across ports of the same host (`localhost:8000` and `localhost:8001`):
+The gear in the panel opens **Settings**:
 
-- **Theme**: system, light, dark or terminal.
+- **Theme** (`Appearance`): system, light, dark or terminal, plus dark brightness and light warmth.
 - **Panel**: dock to the bottom, flag new requests in the tab title while using the dedicated tab view, or toggle icons on tabs.
-- **Tabs**: hide the tabs you never use (Dumps, Logs, Queries, Jobs, Mail, Brain, Livewire, Cache, Artisan, Auth).
-- **Dark brightness** and **light warmth**.
+- **Visible tabs**: hides selected tabs from the top bar and Home cards (browser-saved, across ports on the same host). Requests still keep recording them — if a request has entries for a hidden tab, a **`+N hidden`** chip appears at the end of the bar so you can jump straight into it.
+- **Observers (`laradumps.yaml`)**: enables or disables `lens.observers.*` (`livewire`, `cache`, `gate`, `commands`, `scheduled_commands`, `eloquent`, `events`, `views`, `notifications`, `request`) directly in `laradumps.yaml` from the browser; disabled observers are not recorded at all. Changes apply from the next request (reload once after turning on `livewire`).
 
 ## Limits
 
