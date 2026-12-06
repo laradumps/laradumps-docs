@@ -2,7 +2,7 @@
 
 ## From version 4
 
-Version 5 changes how the packages talk to the desktop app. The app and the packages must be upgraded together: a v5 package does not send to a v4 app, and the v5 app does not accept dumps from v4 packages.
+Version 5 of the Desktop App changes how packages talk to it. Upgrade the app and the Composer packages together: `laradumps/laradumps:^6` and `laradumps/laradumps-core:^5` target Desktop App v5 (`/v5/ingest`), and will not work with Desktop App v4.
 
 ### 1. Update the desktop app
 
@@ -13,7 +13,7 @@ Install the latest [desktop app](/get-started/installation) first. See [Updating
 :::tabs
 == Laravel
 ```bash
-composer require laradumps/laradumps:^5 --dev -W
+composer require laradumps/laradumps:^6 --dev -W
 ```
 
 == PHP agnostic
@@ -22,7 +22,7 @@ composer require laradumps/laradumps-core:^5 --dev -W
 ```
 :::
 
-A plain `composer update` stays on 4.x, because your `composer.json` still has a `^4` constraint. Use `require` to change it.
+A plain `composer update` keeps your existing major constraint in `composer.json`. Use `require` above to move to `^6` (Laravel) or `^5` (Core PHP).
 
 If the app is still on version 4, the package writes this line to the PHP error log once per app version, and the dumps are not shown:
 
@@ -183,7 +183,7 @@ Lens is new. Its **Cache**, **Artisan** and **Auth** tabs replace the old cache,
 
 Only matters if you call the app from your own code, read raw payloads, or use another client.
 
-- Packages send to `POST /v5/ingest` on port `9191`. The old `/api/dumps` answers `426` and the app shows a notice to update `laradumps/laradumps` to 5.x.
+- Packages send to `POST /v5/ingest` on port `9191`. The old `/api/dumps` answers `426` and the app shows a notice to update `laradumps/laradumps` to `6.x` or `laradumps/laradumps-core` to `5.x`.
 - `ds()` values are sent as a structured tree, not Symfony VarDumper HTML. The app can still copy a value as PHP.
 - The `table_v2` type is gone. HTTP and benchmark rows have their own types.
 - **Clients on v4:** Packages on `/v5/ingest` replace the legacy `/api/dumps` endpoint. Update [laradumps-js](https://github.com/laradumps/laradumps-js) and [laradumps-go](https://github.com/laradumps/laradumps-go) to their latest v5-compatible releases so they send to `/v5/ingest`.

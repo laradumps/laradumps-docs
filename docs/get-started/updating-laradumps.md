@@ -5,7 +5,7 @@
   <span class="ld-scope">Composer</span>
 </div>
 
-Keep both the Desktop App and the Composer package on the same major version (`v5`) so `/v5/ingest` payloads stay aligned.
+Keep the Desktop App (`v5`), `laradumps/laradumps` (`^6`), and `laradumps/laradumps-core` (`^5`) aligned so `/v5/ingest` payloads stay compatible.
 
 ## Update the Desktop App
 
@@ -23,9 +23,9 @@ brew upgrade --cask laradumps/app/laradumps
 composer update laradumps/laradumps
 ```
 
-== Upgrading from v4 to v5
+== Upgrading to Desktop App v5
 ```bash
-composer require laradumps/laradumps:^5 --dev -W
+composer require laradumps/laradumps:^6 --dev -W
 ```
 
 Then run `vendor/bin/laradumps migrate` or see the full [Upgrade Guide](/news-coverage/upgrade-guide).
