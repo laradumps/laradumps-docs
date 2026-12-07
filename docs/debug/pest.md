@@ -27,6 +27,8 @@ app:
 </extensions>
 ```
 
+Add `<parameter name="all" value="true"/>` inside `bootstrap` to keep the passing tests too.
+
 ## Expectations
 
 Chain `ds()` in an expectation to dump its value. The dump is labeled `Pest Expectation`.

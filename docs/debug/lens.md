@@ -82,10 +82,10 @@ Each page response carries its Lens request id in the `X-LaraDumps-Request` head
 
 | Tab | What it shows |
 |---|---|
-| **Home** | Counts for the selected request (queries, dumps, Livewire, logs, jobs, mail), **Needs attention** (error responses, failed queries and jobs, error logs, N+1, slow queries) and the slowest requests |
+| **Home** | Counts for the requests of the page (queries, dumps, Livewire, logs, jobs, mail), **Needs attention** (error responses, failed queries and jobs, error logs, N+1, duplicate and slow queries) and the slowest requests. Records from outside the page (Artisan, workers, API calls) stay in the request list and are left out of Home, unless the page has no requests of its own |
 | **Dumps** | The `ds()` calls of the request |
 | **Logs** | Log entries written during the request |
-| **Queries** | SQL grouped by shape, with time and source (see below) |
+| **Queries** | Each SQL statement in the order it ran, with time, source and its flags (see below) |
 | **Jobs** | Jobs the request queued, and the queries each job ran in the worker |
 | **Mail** | Mail sent, with headers, attachments and a preview at phone, tablet or desktop width |
 | **Brain** | [Brain](https://github.com/r2luna/brain) workflows the request ran, with each action and its payload |
@@ -98,7 +98,8 @@ Each page response carries its Lens request id in the `X-LaraDumps-Request` head
 | **Views** | Blade views and components rendered during the request and their data keys. Needs `lens.observers.views` |
 | **Notifications** | Notifications sent across channels and broadcasts dispatched during the request. Needs `lens.observers.notifications` |
 | **Request** | Matched route, action, middleware, parameters, headers and session data. Needs `lens.observers.request` |
-| **Timeline** | Unified waterfall of Laravel phases, queries, HTTP calls, cache ops, mails, events and Browser Web Vitals |
+| **Timeline** | Unified waterfall of Laravel phases, queries, HTTP calls, cache ops, mails, events, your own spans and Browser Web Vitals |
+| **History** | Past requests kept on disk for 7 days, searchable by route, path or method, status and time. Click one to open it, or clear them all |
 | **Compare** | The latest run against a saved baseline. Shows once a baseline exists |
 
 ```yaml
@@ -120,9 +121,10 @@ lens:
 
 <LensShowcase tab="queries" :allow-switch="false" />
 
-- Queries are grouped by shape: values become `?`, so the same query with different values is one row.
+- Each query is one row, in the order it ran. Its shape is the SQL with the values replaced by `?`; `lens:queries` groups the rows by shape.
 - **N+1**: one shape run with different values from the same place is flagged, with the relation to load when Lens can tell (`Try ->with('product')`).
-- **Duplicates**: identical queries that ran more than once are flagged too.
+- **Duplicates**: identical queries, values included, that ran more than once are flagged too.
+- **Failed**: a query that throws is flagged when its exception reaches Laravel's exception handler, uncaught or passed to `report()`. A query whose exception your code catches and swallows does not show.
 - **Slow**: queries slower than `lens.slow_query_ms` (100 ms by default) are flagged.
 - **Limit**: each tab keeps the first 50 entries of a request. The rest are counted, with their time. Raise `lens.max_entries` in `laradumps.yaml` to keep more.
 - **EXPLAIN**: open a query and click **Run EXPLAIN** to see the database plan.
@@ -143,6 +145,10 @@ Lens also records work that has no page of its own. These records show in the re
 
 Lens keeps the last 100 of these records. See [Limits](#limits).
 
+### APIs without a page
+
+An app that only serves JSON has no page to open Lens on. Open `/_laradumps/lens/tab` instead: the tab lists the requests made without a page. Each of those responses carries an `X-LaraDumps-Lens` header with the link to the tab, opened on that request.
+
 ### Failing tests
 
 Add the extension to `phpunit.xml`. Lens then keeps each test that fails or errors, with the queries, logs and dumps it ran. Passing tests are not stored.
@@ -152,6 +158,32 @@ Add the extension to `phpunit.xml`. Lens then keeps each test that fails or erro
     <bootstrap class="LaraDumps\LaraDumps\Lens\LensTests"/>
 </extensions>
 ```
+
+To keep the passing tests too, add the `all` parameter:
+
+```xml
+<extensions>
+    <bootstrap class="LaraDumps\LaraDumps\Lens\LensTests">
+        <parameter name="all" value="true"/>
+    </bootstrap>
+</extensions>
+```
+
+## Spans
+
+Mark a part of your code to see it as a bar in the **Timeline** waterfall, next to the queries and HTTP calls it ran:
+
+```php
+use LaraDumps\LaraDumps\Lens\Lens;
+
+$rows = Lens::span('Import CSV', fn () => $importer->run($file));
+
+$stop = Lens::span('Build report');
+// ...
+$stop();
+```
+
+With a callback, `Lens::span()` returns what the callback returns. Without one, it returns a function that ends the span.
 
 ## Baseline and compare
 
@@ -204,6 +236,7 @@ Lens keeps its work small so a page stays fast:
 - A page stops recording at 2 MB, and the drawer says so.
 - Records live for 10 minutes, up to 100 per page.
 - While the drawer is open, Lens reads new records every 5 seconds.
+- **History** keeps every request in `storage/framework/laradumps/lens/history.ndjson` for 7 days and up to 16 MB; past that it drops the oldest half. A search shows the newest 200 matches. **Clear history** in the tab deletes the file.
 
 ## Cookies
 
