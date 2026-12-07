@@ -69,6 +69,8 @@ To hide it for one browser session only, hold `Shift` and click the **✕** on t
 - **Pill**: the button in the bottom-left corner shows the dump and query counts of the page. Click it to open Lens. Drag it to move it.
 - **Dock to the bottom**: keeps the page beside the panel.
 - **Minimize** (`Esc`) folds the docked panel to a bar.
+- **Open in a new tab**: open the **More (`⋯`)** menu in the top bar and choose **Open in a new tab** (or navigate to `/_laradumps/lens/tab`) to run Lens in a dedicated full-page browser tab. While the tab is open, the in-page drawer stays hidden automatically and restores when you close the tab.
+- **Install as a PWA**: from the standalone `/_laradumps/lens/tab` view in Chromium browsers (Chrome, Edge, Brave, Arc), click the install button in the address bar to install Lens as a standalone app window with its own Dock/taskbar icon (`manifest.webmanifest` + local service worker).
 - **Requests**: the list on the right holds every request of the page: the page itself, AJAX, Livewire and Inertia. `↑` and `↓` move between them. Drag its edge to resize it; double-click the edge to reset.
 - **Pause** on a tab (for example Queries) stops new requests from recording that tab, so the list stops piling up. What is already there stays.
 
@@ -186,11 +188,12 @@ With [Laravel Boost](https://github.com/laravel/boost) installed, `php artisan b
 
 ## Settings
 
-The gear in the panel opens **Settings**. They are saved in your browser and follow you across ports of the same host (`localhost:8000` and `localhost:8001`):
+The gear in the panel opens **Settings**:
 
-- **Theme**: system, light, dark or terminal.
-- **Tabs**: hide the tabs you never use (Dumps, Logs, Queries, Jobs, Mail, Brain, Livewire, Cache, Artisan, Auth).
-- **Dark brightness** and **light warmth**.
+- **Theme** (`Appearance`): system, light, dark or terminal, plus dark brightness and light warmth.
+- **Panel**: dock to the bottom, flag new requests in the tab title while using the dedicated tab view, or toggle icons on tabs.
+- **Visible tabs**: hides selected tabs from the top bar and Home cards (browser-saved, across ports on the same host). Requests still keep recording them — if a request has entries for a hidden tab, a **`+N hidden`** chip appears at the end of the bar so you can jump straight into it.
+- **Observers (`laradumps.yaml`)**: enables or disables `lens.observers.*` (`livewire`, `cache`, `gate`, `commands`, `scheduled_commands`, `eloquent`, `events`, `views`, `notifications`, `request`) directly in `laradumps.yaml` from the browser; disabled observers are not recorded at all. Changes apply from the next request (reload once after turning on `livewire`).
 
 ## Limits
 
