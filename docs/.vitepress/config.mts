@@ -7,6 +7,11 @@ export default defineConfig({
   title: "LaraDumps",
   description: "A LaraDumps Docs",
   head: [
+    [
+      'script',
+      {},
+      "try{if(localStorage.getItem('ld-v5-beta-banner-v4')!=='hidden')document.documentElement.classList.add('has-beta-banner')}catch(e){document.documentElement.classList.add('has-beta-banner')}",
+    ],
     ['link', { rel: 'preconnect', href: 'https://fonts.googleapis.com' }],
     ['link', { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' }],
     ['link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..600&display=swap' }],
