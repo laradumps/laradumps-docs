@@ -93,9 +93,11 @@ onBeforeUnmount(() => {
   if (timer) clearInterval(timer)
 })
 
+const installCommand = 'composer require laradumps/laradumps:6.x-dev laradumps/laradumps-core:5.x-dev --dev -W'
+
 async function copyInstall() {
   try {
-    await navigator.clipboard.writeText('composer require laradumps/laradumps --dev')
+    await navigator.clipboard.writeText(installCommand)
     copied.value = true
     setTimeout(() => (copied.value = false), 1800)
   } catch {
@@ -134,7 +136,7 @@ async function copyInstall() {
           </a>
           <button type="button" class="install-cmd" @click="copyInstall">
             <span class="prompt">$</span>
-            <code>composer require laradumps/laradumps --dev</code>
+            <code>{{ installCommand }}</code>
             <span class="copy-state">{{ copied ? 'Copied' : 'Copy' }}</span>
           </button>
         </div>
@@ -301,7 +303,7 @@ async function copyInstall() {
           <div class="qs-step">
             <span class="qs-num">01</span>
             <strong>Install package &amp; app</strong>
-            <code>composer require laradumps/laradumps --dev</code>
+            <code>{{ installCommand }}</code>
           </div>
           <div class="qs-step">
             <span class="qs-num">02</span>
@@ -432,6 +434,16 @@ async function copyInstall() {
   font-size: 12.5px;
   color: var(--ld-text-1);
   cursor: pointer;
+}
+.install-cmd {
+  max-width: 100%;
+  text-align: left;
+}
+.install-cmd code {
+  min-width: 0;
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: none;
 }
 .install-cmd:hover { border-color: var(--ld-line-strong); }
 .install-cmd .prompt { color: var(--ld-brand-text); }

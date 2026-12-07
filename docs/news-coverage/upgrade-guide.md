@@ -13,14 +13,16 @@ Install the latest [desktop app](/get-started/installation) first. See [Updating
 :::tabs
 == Laravel
 ```bash
-composer require laradumps/laradumps:^6 --dev -W
+composer require laradumps/laradumps:6.x-dev laradumps/laradumps-core:5.x-dev --dev -W
 ```
 
 == PHP agnostic
 ```bash
-composer require laradumps/laradumps-core:^5 --dev -W
+composer require laradumps/laradumps-core:5.x-dev --dev -W
 ```
 :::
+
+During the beta the packages come from their development branches. After v5.0.0 use `laradumps/laradumps:^6` and `laradumps/laradumps-core:^5`.
 
 A plain `composer update` keeps your existing major constraint in `composer.json`. Use `require` above to move to `^6` (Laravel) or `^5` (Core PHP).
 

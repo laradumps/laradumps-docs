@@ -27,6 +27,11 @@ export default defineConfig({
   },
 
   head: [
+    [
+      'script',
+      {},
+      "try{if(localStorage.getItem('ld-v5-beta-banner')!=='hidden')document.documentElement.classList.add('has-beta-banner')}catch(e){document.documentElement.classList.add('has-beta-banner')}",
+    ],
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/icon.svg' }],
     ['link', { rel: 'icon', type: 'image/png', href: '/web_icon.png' }],
     ['link', { rel: 'preconnect', href: 'https://fonts.googleapis.com' }],

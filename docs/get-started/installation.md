@@ -10,25 +10,30 @@ Install the desktop app on your machine, add the PHP package to your project, an
 
 ## 1. Install the Desktop App
 
-Download the desktop app from the [latest release](https://github.com/laradumps/app/releases/latest) or install it with your package manager.
+::: warning Public beta
+LaraDumps v5 is in public beta. Homebrew and Snap still install v4, so download the v5 build from GitHub until v5.0.0 ships.
+:::
+
+Download the newest `v5.0.0-beta` build for your system from [GitHub Releases](https://github.com/laradumps/app/releases). It uses the same port (`9191`) as v4, so quit the v4 app first.
 
 :::tabs
 == macOS
-Install via Homebrew or download the `.dmg` for Apple Silicon or Intel:
+Download the `.dmg` (`arm64` for Apple Silicon, the other one for Intel) and drag LaraDumps to Applications. The beta is not notarized yet, so macOS blocks the first launch. Clear the quarantine flag once:
 
 ```bash
-brew install --cask laradumps/app/laradumps
+xattr -dr com.apple.quarantine /Applications/LaraDumps.app
 ```
 
 == Linux
-Install via Snap or download the `.AppImage` from GitHub releases:
+Download the `.AppImage`, make it executable and run it:
 
 ```bash
-sudo snap install laradumps
+chmod +x LaraDumps-*.AppImage
+./LaraDumps-*.AppImage
 ```
 
 == Windows
-Download and run the `.exe` installer from the [latest release](https://github.com/laradumps/app/releases/latest).
+Download and run `LaraDumps-Setup-*.exe`. If SmartScreen stops it, choose **More info** → **Run anyway**.
 :::
 
 ## 2. Install in your project
@@ -38,8 +43,10 @@ Download and run the `.exe` installer from the [latest release](https://github.c
 Install LaraDumps as a dev dependency:
 
 ```bash
-composer require laradumps/laradumps --dev
+composer require laradumps/laradumps:6.x-dev laradumps/laradumps-core:5.x-dev --dev -W
 ```
+
+During the beta both packages come from their development branches. Once v5.0.0 ships this becomes `composer require laradumps/laradumps:^6 --dev`.
 
 Generate `laradumps.yaml` in your project root:
 
@@ -53,7 +60,7 @@ If you use Laravel Sail or Docker, pass `host.docker.internal` or `127.0.0.1` as
 For plain PHP or non-Laravel frameworks, install `laradumps-core`:
 
 ```bash
-composer require laradumps/laradumps-core --dev
+composer require laradumps/laradumps-core:5.x-dev --dev -W
 ```
 
 Generate `laradumps.yaml`:
@@ -66,13 +73,32 @@ vendor/bin/laradumps init
 LaraDumps v5 also receives dumps from JavaScript/TypeScript (`laradumps-js`) and Go (`laradumps-go`) via `POST /v5/ingest`. See [JS & Go SDKs](/debug/js-and-go).
 :::
 
-## 3. Verify the setup
-
-Run the built-in health check to confirm your PHP environment and `laradumps.yaml` are valid:
+::: details Composer cannot find `6.x-dev` or `5.x-dev`?
+Packagist can take a while to serve new branches. Point Composer at the GitHub repositories and run the command again:
 
 ```bash
-vendor/bin/laradumps check
+composer config repositories.laradumps vcs https://github.com/laradumps/laradumps
+composer config repositories.laradumps-core vcs https://github.com/laradumps/laradumps-core
 ```
+:::
+
+## 3. Verify the setup
+
+:::tabs
+== Laravel
+Check `laradumps.yaml`, the connection to the desktop app and Lens:
+
+```bash
+php artisan ds:check
+```
+
+== Core PHP
+Send a dump and look for it in the desktop app:
+
+```bash
+php -r "require 'vendor/autoload.php'; ds('Hello from LaraDumps');"
+```
+:::
 
 ::: tip
 Keep `laradumps.yaml` in version control if you share settings across the team, or copy `laradumps.yaml` per machine. If `app.token` is generated for custom servers, keep secrets out of public repositories.

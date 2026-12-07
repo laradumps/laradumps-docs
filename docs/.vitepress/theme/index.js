@@ -1,7 +1,9 @@
+import { h } from 'vue'
 import DefaultTheme from 'vitepress/theme'
 import { enhanceAppWithTabs } from 'vitepress-plugin-tabs/client'
 import FloatingVue from 'floating-vue'
 import AppPreview from './components/AppPreview.vue'
+import BetaBanner from './components/BetaBanner.vue'
 import Contributors from './components/Contributors.vue'
 import DumpPreview from './components/DumpPreview.vue'
 import HomeCompare from './components/HomeCompare.vue'
@@ -13,6 +15,16 @@ import './custom.pcss'
 
 export default {
   extends: DefaultTheme,
+  Layout: () =>
+    h(DefaultTheme.Layout, null, {
+      'layout-top': () =>
+        h(BetaBanner, {
+          storageKey: 'ld-v5-beta-banner',
+          text: 'You are reading the LaraDumps v5 docs. v5 is in public beta.',
+          linkText: 'v4 docs',
+          href: 'https://laradumps.dev',
+        }),
+    }),
   enhanceApp({ app }) {
     enhanceAppWithTabs(app)
     app.use(FloatingVue, {

@@ -9,11 +9,7 @@ Keep the Desktop App (`v5`), `laradumps/laradumps` (`^6`), and `laradumps/laradu
 
 ## Update the Desktop App
 
-Download the latest release from [GitHub Releases](https://github.com/laradumps/app/releases/latest) or upgrade via Homebrew on macOS:
-
-```bash
-brew upgrade --cask laradumps/app/laradumps
-```
+During the beta, download the newest `v5.0.0-beta` build from [GitHub Releases](https://github.com/laradumps/app/releases) and install it over the old one, as in [Installation](/get-started/installation). Homebrew and Snap still ship v4.
 
 ## Update the PHP package
 
@@ -25,8 +21,10 @@ composer update laradumps/laradumps
 
 == Upgrading to Desktop App v5
 ```bash
-composer require laradumps/laradumps:^6 --dev -W
+composer require laradumps/laradumps:6.x-dev laradumps/laradumps-core:5.x-dev --dev -W
 ```
+
+During the beta the packages come from their development branches; after v5.0.0 this becomes `composer require laradumps/laradumps:^6 --dev -W`.
 
 Then run `vendor/bin/laradumps migrate` or see the full [Upgrade Guide](/news-coverage/upgrade-guide).
 :::
