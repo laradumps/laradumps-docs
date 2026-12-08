@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 const props = defineProps({
   tab: { type: String, default: 'home' },
@@ -8,67 +8,112 @@ const props = defineProps({
 
 const emit = defineEmits(['tab-change'])
 
-const activeTab = ref(props.tab)
+const normalizeTab = (val) => (val === 'brain' ? 'inspect' : val || 'home')
+
+const activeTab = ref(normalizeTab(props.tab))
+const inspectSub = ref(props.tab === 'brain' ? 'brain' : 'brain')
+
 watch(
   () => props.tab,
   (val) => {
-    if (val) activeTab.value = val
+    if (!val) return
+    if (val === 'brain') {
+      activeTab.value = 'inspect'
+      inspectSub.value = 'brain'
+      return
+    }
+    activeTab.value = val
   }
 )
 
-function selectTab(t) {
+function selectTab(id) {
   if (!props.allowSwitch) return
-  activeTab.value = t
-  emit('tab-change', t)
+  activeTab.value = id
+  emit('tab-change', id)
 }
 
-const livewireFilter = ref('')
-const openComponent = ref('lw-summary')
-const hoveredComponent = ref(null)
+const requests = [
+  { id: 'checkout', method: 'POST', path: '/checkout', status: 200, dur: '42.8ms', warn: true, idx: '1/2' },
+  { id: 'cart', method: 'GET', path: '/checkout', status: 200, dur: '43.6ms', warn: false, idx: '2/2' },
+]
 
-const brainOpen = ref(true)
-const selectedTaskId = ref('charge')
-const inspectorTab = ref('payload')
+const selectedReqId = ref('checkout')
+const pickerOpen = ref(false)
+const pickerEl = ref(null)
+const selectedReq = computed(() => requests.find((r) => r.id === selectedReqId.value) ?? requests[0])
 
-const brainTasks = [
+function chooseRequest(id) {
+  selectedReqId.value = id
+  pickerOpen.value = false
+}
+
+function handleOutsideClick(e) {
+  if (pickerEl.value && !pickerEl.value.contains(e.target)) {
+    pickerOpen.value = false
+  }
+}
+
+onMounted(() => window.addEventListener('click', handleOutsideClick))
+onBeforeUnmount(() => window.removeEventListener('click', handleOutsideClick))
+
+const queryFilter = ref('')
+const queriesSort = ref('order')
+const openQueryId = ref('q1')
+const explainDone = ref(true)
+const copiedHint = ref(false)
+
+const queriesData = [
   {
-    id: 'validate',
-    name: 'ValidateInventoryTask',
-    status: 'processed',
-    time: '4.1 ms',
-    file: 'app/Brain/Checkout/Tasks/ValidateInventoryTask.php:19',
-    payload: { items: 3, in_stock: true, warehouse: 'us-east-1' },
-    meta: { microtime: 1733429049.11, attempt: 1, workflow: 'ProcessOrderWorkflow' },
+    id: 'q1',
+    ms: 8.4,
+    n1: 8,
+    slow: false,
+    hint: "->with('items')",
+    file: 'app/Http/Controllers/CheckoutController.php:38',
+    sql: 'select * from "order_items" where "order_items"."order_id" = 42',
+    parts: [
+      { t: 'select', k: 'kw' },
+      { t: ' * ', k: '' },
+      { t: 'from', k: 'kw' },
+      { t: ' "order_items" ', k: '' },
+      { t: 'where', k: 'kw' },
+      { t: ' "order_items"."order_id" = ', k: '' },
+      { t: '42', k: 'num' },
+    ],
+    trace: [
+      'app/Http/Controllers/CheckoutController.php:38',
+      'app/Services/OrderPresenter.php:22',
+    ],
+    explain: 'order_items · type: ref · key: order_items_order_id_idx · rows: 3 · Using index condition',
   },
   {
-    id: 'charge',
-    name: 'ChargePaymentTask',
-    status: 'processed',
-    time: '19.8 ms',
-    file: 'app/Brain/Checkout/Tasks/ChargePaymentTask.php:27',
-    payload: { order_id: 42, gateway: 'stripe', amount: 17990, currency: 'USD' },
-    meta: { microtime: 1733429049.18, attempt: 1, idempotency_key: 'ord_42_pay' },
-  },
-  {
-    id: 'receipt',
-    name: 'SendReceiptAction',
-    status: 'processed',
-    time: '4.5 ms',
-    file: 'app/Brain/Checkout/Actions/SendReceiptAction.php:14',
-    payload: { to: 'ada@example.com', mailable: 'OrderConfirmedMail', queued: true },
-    meta: { microtime: 1733429049.21, attempt: 1, mailer: 'smtp' },
+    id: 'q2',
+    ms: 18.2,
+    n1: 0,
+    slow: true,
+    hint: '',
+    file: 'app/Http/Controllers/CheckoutController.php:29',
+    sql: 'select * from "orders" inner join "payments" on "payments"."order_id" = "orders"."id"',
+    parts: [
+      { t: 'select', k: 'kw' },
+      { t: ' * ', k: '' },
+      { t: 'from', k: 'kw' },
+      { t: ' "orders" ', k: '' },
+      { t: 'inner join', k: 'kw' },
+      { t: ' "payments" ', k: '' },
+      { t: 'on', k: 'kw' },
+      { t: ' "payments"."order_id" = "orders"."id"', k: '' },
+    ],
+    trace: ['app/Http/Controllers/CheckoutController.php:29'],
+    explain: 'payments · type: ALL · key: null · rows: 1420 · Consider index on payments(order_id)',
   },
 ]
 
-const selectedTask = computed(() => brainTasks.find((t) => t.id === selectedTaskId.value) ?? brainTasks[1])
-
-const openQueryId = ref('q1')
-const explainDone = ref(false)
-const copiedHint = ref(false)
-
-function runExplain() {
-  explainDone.value = true
-}
+const filteredQueries = computed(() => {
+  const q = queryFilter.value.trim().toLowerCase()
+  const list = queriesData.filter((row) => !q || row.sql.toLowerCase().includes(q) || row.file.toLowerCase().includes(q))
+  return queriesSort.value === 'duration' ? [...list].sort((a, b) => b.ms - a.ms) : list
+})
 
 async function copyHint() {
   try {
@@ -78,74 +123,151 @@ async function copyHint() {
   setTimeout(() => (copiedHint.value = false), 1400)
 }
 
+const livewireFilter = ref('')
+const openComponent = ref('lw-summary')
+const hoveredComponent = ref(null)
+
+const livewireItems = [
+  {
+    id: 'lw-summary',
+    num: 1,
+    action: 'update',
+    name: 'App\\Livewire\\CheckoutSummary',
+    summary: 'applyCoupon("BETA20")',
+    events: '1 event',
+    time: '14:03:22',
+    calls: 'applyCoupon("BETA20")',
+    oldTotal: '199.90',
+    newTotal: '159.90',
+    dispatched: 'cart-updated',
+    stateSize: '1.4 KB',
+    stateJson: '{\n  "coupon": "BETA20",\n  "itemsCount": 3,\n  "total": 15990\n}',
+  },
+  {
+    id: 'lw-badge',
+    num: 2,
+    action: 'mount',
+    name: 'App\\Livewire\\CartBadge',
+    summary: '',
+    events: '',
+    time: '14:03:18',
+    calls: '',
+    oldTotal: '',
+    newTotal: '',
+    dispatched: '',
+    stateSize: '312 B',
+    stateJson: '{\n  "count": 3\n}',
+  },
+]
+
+const filteredLivewire = computed(() => {
+  const q = livewireFilter.value.trim().toLowerCase()
+  return livewireItems.filter((item) => !q || item.name.toLowerCase().includes(q))
+})
+
+const selectedTaskId = ref('charge')
+const inspectorTab = ref('payload')
+
+const brainTasks = [
+  {
+    id: 'validate',
+    name: 'ValidateInventoryTask',
+    time: '4.1 ms',
+    file: 'ValidateInventoryTask.php:19',
+    payload: '{\n  "items": 3,\n  "in_stock": true,\n  "warehouse": "us-east-1"\n}',
+    meta: '{\n  "workflow": "ProcessOrderWorkflow",\n  "attempt": 1\n}',
+  },
+  {
+    id: 'charge',
+    name: 'ChargePaymentTask',
+    time: '19.8 ms',
+    file: 'ChargePaymentTask.php:27',
+    payload: '{\n  "order_id": 42,\n  "gateway": "stripe",\n  "amount": 15990\n}',
+    meta: '{\n  "idempotency_key": "ord_42_pay",\n  "attempt": 1\n}',
+  },
+  {
+    id: 'receipt',
+    name: 'SendReceiptAction',
+    time: '4.5 ms',
+    file: 'SendReceiptAction.php:14',
+    payload: '{\n  "to": "ada@example.com",\n  "queued": true\n}',
+    meta: '{\n  "mailer": "smtp",\n  "mailable": "OrderConfirmedMail"\n}',
+  },
+]
+
+const selectedTask = computed(() => brainTasks.find((t) => t.id === selectedTaskId.value) ?? brainTasks[1])
+
+const dumpExpanded = ref(true)
+
 const icons = {
   home: '<path d="M3 10.5L12 3l9 7.5" /><path d="M5 9.5V20h14V9.5" />',
   timeline: '<path d="M3 6h9M7 12h11M5 18h8" />',
   queries:
     '<ellipse cx="12" cy="5.5" rx="7.5" ry="3" /><path d="M4.5 5.5v6.5c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3V5.5" /><path d="M4.5 12v6.5c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3V12" />',
   livewire: '<path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />',
-  brain:
-    '<circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="6" r="2.5" /><circle cx="18" cy="18" r="2.5" /><path d="M8.3 10.9l7.4-3.8M8.3 13.1l7.4 3.8" />',
   dumps: '<path d="M8 9l-3 3 3 3M16 9l3 3-3 3M13.5 6l-3 12" />',
-  jobs: '<path d="M12 3L3 8l9 5 9-5-9-5z" /><path d="M3 13l9 5 9-5" /><path d="M3 18l9 5 9-5" />',
-  history: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /><path d="M12 7v5l3 2" />',
+  inspect: '<circle cx="11" cy="11" r="7" /><path d="M21 21l-4.35-4.35" />',
+  compare: '<path d="M7 4v16M7 4l-3 3M7 4l3 3M17 20V4M17 20l-3-3M17 20l3-3" />',
 }
 
 const navTabs = [
   { id: 'home', label: 'Home' },
-  { id: 'timeline', label: 'Timeline', count: 21, static: true },
+  { id: 'timeline', label: 'Timeline', count: 21 },
   { id: 'queries', label: 'Queries', count: 14, warn: '1 N+1' },
   { id: 'livewire', label: 'Livewire', count: 2 },
-  { id: 'brain', label: 'Brain', count: 1 },
   { id: 'dumps', label: 'Dumps', count: 2 },
-  { id: 'jobs', label: 'Jobs', count: 1, static: true },
-  { id: 'history', label: 'History', static: true },
+  { id: 'inspect', label: 'Inspect', count: 3 },
+  { id: 'compare', label: 'Compare' },
 ]
 
 const requestBars = [
-  { x: 0, h: 16, c: '#38bdf8', o: 0.72 },
-  { x: 16, h: 22, c: '#38bdf8', o: 0.72 },
-  { x: 32, h: 14, c: '#38bdf8', o: 0.72 },
-  { x: 48, h: 28, c: '#38bdf8', o: 0.72 },
-  { x: 64, h: 19, c: '#38bdf8', o: 0.72 },
-  { x: 80, h: 48, c: '#fbbf24', o: 0.85 },
-  { x: 96, h: 24, c: '#38bdf8', o: 0.72 },
-  { x: 112, h: 68, c: '#fbbf24', o: 1 },
-  { x: 128, h: 20, c: '#38bdf8', o: 0.72 },
-  { x: 144, h: 30, c: '#38bdf8', o: 0.72 },
+  { x: 8, y: 18, w: 20, h: 22, tone: 'info', op: 0.75 },
+  { x: 36, y: 10, w: 20, h: 30, tone: 'warn', op: 0.9 },
+  { x: 64, y: 22, w: 20, h: 18, tone: 'info', op: 0.75 },
+  { x: 92, y: 14, w: 20, h: 26, tone: 'info', op: 0.8 },
+  { x: 120, y: 6, w: 20, h: 34, tone: 'warn', op: 1 },
 ]
 
 const queryBars = [
-  { x: 0, h: 10, c: '#34d399' },
-  { x: 14, h: 14, c: '#34d399' },
-  { x: 28, h: 9, c: '#34d399' },
-  { x: 42, h: 12, c: '#34d399' },
-  { x: 56, h: 28, c: '#fbbf24' },
-  { x: 70, h: 11, c: '#34d399' },
-  { x: 84, h: 64, c: '#fbbf24' },
-  { x: 98, h: 16, c: '#34d399' },
-  { x: 112, h: 13, c: '#34d399' },
-  { x: 126, h: 18, c: '#34d399' },
-  { x: 140, h: 11, c: '#34d399' },
+  { x: 6, y: 30, w: 10, h: 10, tone: 'post', op: 0.75 },
+  { x: 20, y: 26, w: 10, h: 14, tone: 'post', op: 0.75 },
+  { x: 34, y: 6, w: 10, h: 34, tone: 'warn', op: 1 },
+  { x: 48, y: 29, w: 10, h: 11, tone: 'post', op: 0.75 },
+  { x: 62, y: 24, w: 10, h: 16, tone: 'post', op: 0.75 },
+  { x: 76, y: 22, w: 10, h: 18, tone: 'warn', op: 0.85 },
 ]
+
+const timelineSpans = [
+  { label: 'orders · inner join payments', kind: 'SQL', ms: '18.2 ms', left: '12%', width: '42%', tone: 'warn', tag: 'slow' },
+  { label: 'order_items where order_id = ?', kind: 'N+1 ×8', ms: '8.4 ms', left: '34%', width: '24%', tone: 'warn', tag: '' },
+  { label: 'stripe /v1/charges', kind: 'HTTP', ms: '11.4 ms', left: '54%', width: '27%', tone: 'post', tag: '200' },
+  { label: 'checkout.receipt', kind: 'View', ms: '2.4 ms', left: '84%', width: '10%', tone: 'kind', tag: '' },
+]
+
+const gates = [
+  { ability: 'update-order', target: 'Order #42', source: 'OrderPolicy.php:24' },
+  { ability: 'apply-coupon', target: 'Coupon BETA20', source: 'CheckoutController.php:31' },
+]
+
+const dPath = 'M95 310 143 272H527V646H239L95 534ZM192 378V498L274 562H435V356H214Z'
+const sPath = 'M550 372 592 329H887L929 372V455H845V413H634V497H887L929 540V710L887 751H230L163 667H845V583H592L550 552Z'
 </script>
 
 <template>
   <div class="lens-shell" role="region" aria-label="LaraDumps Browser Lens Preview">
     <header class="lens-bar">
-      <div class="lens-brand" title="LaraDumps Lens">
-        <svg viewBox="0 0 1024 1024" width="22" height="22" aria-hidden="true" focusable="false">
-          <rect width="1024" height="1024" rx="170" fill="#0D0D0C" />
-          <circle cx="160" cy="110" r="34" fill="#5A5A54" />
-          <circle cx="235" cy="110" r="34" fill="#5A5A54" />
-          <circle cx="310" cy="110" r="34" fill="#F5B70A" />
-          <g transform="translate(512 566) scale(.92) translate(-512 -511.5)">
-            <path fill="#C48A00" fill-rule="evenodd" d="M95 310 143 272H527V646H239L95 534ZM192 378V498L274 562H435V356H214Z" />
-            <path fill="#F5B70A" d="M550 372 592 329H887L929 372V455H845V413H634V497H887L929 540V710L887 751H230L163 667H845V583H592L550 552Z" />
-            <path fill="#E3342F" d="M163 667H845V751H230Z" />
+      <button type="button" class="lens-brand" title="LaraDumps Lens" @click="selectTab('home')">
+        <svg viewBox="0 0 1024 1024" width="22" height="22" aria-hidden="true">
+          <g class="ld-mark-light" transform="translate(512 512) scale(.92) translate(-512 -511.5)">
+            <path fill="#383838" fill-rule="evenodd" :d="dPath" />
+            <path fill="#000" :d="sPath" />
+          </g>
+          <g class="ld-mark-dark" transform="translate(512 512) scale(.92) translate(-512 -511.5)">
+            <path fill="#F5B70A" fill-rule="evenodd" :d="dPath" />
+            <path fill="#F5B70A" :d="sPath" />
           </g>
         </svg>
-      </div>
+      </button>
 
       <nav class="lens-nav" role="tablist" aria-label="Lens inspection tabs">
         <button
@@ -155,8 +277,8 @@ const queryBars = [
           role="tab"
           :aria-selected="activeTab === item.id"
           class="lens-tab"
-          :class="{ 'is-active': activeTab === item.id, 'is-static': !allowSwitch || item.static }"
-          @click="!item.static && selectTab(item.id)"
+          :class="{ 'is-active': activeTab === item.id, 'is-locked': !allowSwitch }"
+          @click="selectTab(item.id)"
         >
           <svg
             class="lens-tab-icon"
@@ -175,459 +297,568 @@ const queryBars = [
         </button>
       </nav>
 
-      <div class="lens-meta">
-        <span class="lens-req-pill">
-          <span class="req-method">GET</span>
-          <span class="req-path">/checkout</span>
-          <span class="req-count">1/1</span>
-          <svg class="lens-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
-        </span>
-        <span class="lens-actions" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></svg>
-          <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" /></svg>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6" /></svg>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18" /></svg>
-        </span>
+      <div ref="pickerEl" class="lens-meta">
+        <button
+          type="button"
+          class="req-picker-btn"
+          aria-haspopup="listbox"
+          :aria-expanded="pickerOpen"
+          @click.stop="pickerOpen = !pickerOpen"
+        >
+          <span :class="selectedReq.method === 'POST' ? 'm-post' : 'm-get'">{{ selectedReq.method }}</span>
+          <span class="req-path">{{ selectedReq.path }}</span>
+          <span class="req-idx">{{ selectedReq.idx }}</span>
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="chev" aria-hidden="true">
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </button>
+        <span class="lens-dur">{{ selectedReq.dur }}</span>
+
+        <div v-if="pickerOpen" class="req-popover" role="listbox" aria-label="Requests on this page">
+          <div class="req-pop-head">
+            <span>Recent requests</span>
+            <span>{{ requests.length }} total</span>
+          </div>
+          <button
+            v-for="req in requests"
+            :key="req.id"
+            type="button"
+            class="req-pop-row"
+            :class="{ 'is-sel': req.id === selectedReqId }"
+            @click="chooseRequest(req.id)"
+          >
+            <span class="pop-method" :class="req.method === 'POST' ? 'm-post' : 'm-get'">{{ req.method }}</span>
+            <span class="pop-path">{{ req.path }}</span>
+            <span v-if="req.warn" class="pop-warn-dot"></span>
+            <span class="pop-status">{{ req.status }}</span>
+            <span class="pop-dur">{{ req.dur }}</span>
+          </button>
+        </div>
       </div>
     </header>
 
     <div class="lens-body">
-      <div v-if="activeTab === 'home'" class="tab-pane p-home">
-        <div class="home-title-row">
-          <strong>1 request</strong>
-          <span class="muted mono">42.8ms total</span>
+      <div v-if="activeTab === 'home'" class="pane-pad">
+        <div class="home-summary-line">
+          <strong>2 requests</strong>
+          <span class="mono-muted">86.4ms total</span>
         </div>
 
         <section>
-          <h3 class="sec-title">Needs attention <b>(2)</b></h3>
-          <ul class="issue-list">
-            <li>
-              <button type="button" class="issue-btn" @click="selectTab('queries')">
-                <span class="dot is-warn"></span>
-                <span class="issue-text">
-                  <strong>N+1, ran 8 times · Try -&gt;with('items')</strong>
-                  <span class="issue-sql">select * from `order_items` where `order_items`.`order_id` = ?</span>
-                </span>
-                <span class="issue-src">CheckoutController.php:38</span>
-              </button>
-            </li>
-            <li>
-              <button type="button" class="issue-btn" @click="selectTab('queries')">
-                <span class="dot is-warn"></span>
-                <span class="issue-text">
-                  <strong>Slow query, 18.20ms</strong>
-                  <span class="issue-sql">select * from `orders` inner join `payments` on `payments`.`order_id` = `orders`.`id`</span>
-                </span>
-                <span class="issue-src">CheckoutController.php:29</span>
-              </button>
-            </li>
-          </ul>
+          <h3 class="sec-heading">Needs attention <span class="sec-count">(2)</span></h3>
+          <div class="inset-box">
+            <button type="button" class="issue-row" @click="selectTab('queries')">
+              <span class="status-dot is-warn"></span>
+              <span class="issue-main">
+                <span class="issue-title">N+1 ×8 · Try -&gt;with('items')</span>
+                <span class="issue-sql">select * from "order_items" where "order_items"."order_id" = ?</span>
+              </span>
+              <span class="issue-src">CheckoutController.php:38</span>
+            </button>
+            <button type="button" class="issue-row" @click="selectTab('queries')">
+              <span class="status-dot is-err"></span>
+              <span class="issue-main">
+                <span class="issue-title">Slow query, 18.20ms</span>
+                <span class="issue-sql">select * from "orders" inner join "payments" on "payments"."order_id" = "orders"."id"</span>
+              </span>
+              <span class="issue-src">CheckoutController.php:29</span>
+            </button>
+          </div>
         </section>
 
-        <section class="home-metrics">
-          <button type="button" class="m-card" @click="selectTab('queries')">
-            <span class="m-label">Queries</span>
+        <section class="metric-grid">
+          <button type="button" class="metric-card" @click="selectTab('queries')">
+            <span class="m-lbl">Queries</span>
             <strong class="m-val is-warn">14</strong>
-            <span class="m-note">24.6ms · 1 N+1 · 2 slow</span>
+            <span class="m-sub">26.6ms · 1 N+1</span>
           </button>
-          <button type="button" class="m-card" @click="selectTab('dumps')">
-            <span class="m-label">Dumps</span>
+          <button type="button" class="metric-card" @click="selectTab('dumps')">
+            <span class="m-lbl">Dumps</span>
             <strong class="m-val">2</strong>
           </button>
-          <button type="button" class="m-card" @click="selectTab('livewire')">
-            <span class="m-label">Livewire</span>
+          <button type="button" class="metric-card" @click="selectTab('livewire')">
+            <span class="m-lbl">Livewire</span>
             <strong class="m-val">2</strong>
           </button>
-          <button type="button" class="m-card" @click="selectTab('brain')">
-            <span class="m-label">Brain</span>
-            <strong class="m-val">1</strong>
-          </button>
-          <span class="m-card is-static">
-            <span class="m-label">Logs</span>
+          <span class="metric-card is-static">
+            <span class="m-lbl">Logs</span>
             <strong class="m-val">0</strong>
           </span>
-          <span class="m-card is-static">
-            <span class="m-label">Jobs</span>
+          <span class="metric-card is-static">
+            <span class="m-lbl">Jobs</span>
             <strong class="m-val">1</strong>
+          </span>
+          <span class="metric-card is-static">
+            <span class="m-lbl">Mail</span>
+            <strong class="m-val">0</strong>
           </span>
         </section>
 
-        <div class="home-charts">
+        <section class="chart-grid">
           <div class="chart-card">
             <div class="chart-head">
-              <span class="chart-label">Request duration</span>
-              <span class="chart-nums"><strong>Peak 42.8ms</strong> <span class="muted">Avg 19.2ms</span></span>
+              <span class="chart-title">Request duration</span>
+              <span class="chart-peak">Peak 43.6ms</span>
             </div>
-            <svg viewBox="0 0 156 76" class="chart-svg" aria-hidden="true">
-              <line x1="0" y1="6" x2="156" y2="6" stroke="#27272a" stroke-dasharray="2 3" />
-              <line x1="0" y1="46" x2="156" y2="46" stroke="#3f3f46" stroke-dasharray="3 3" />
-              <line x1="0" y1="74" x2="156" y2="74" stroke="#27272a" />
+            <svg viewBox="0 0 156 44" class="chart-svg" aria-hidden="true">
+              <line x1="0" y1="6" x2="156" y2="6" class="grid-dash" />
+              <line x1="0" y1="40" x2="156" y2="40" class="grid-base" />
               <rect
                 v-for="(bar, i) in requestBars"
                 :key="i"
                 :x="bar.x"
-                :y="74 - bar.h"
-                width="10"
+                :y="bar.y"
+                :width="bar.w"
                 :height="bar.h"
                 rx="2"
-                :fill="bar.c"
-                :opacity="bar.o"
+                :class="`tone-${bar.tone}`"
+                :opacity="bar.op"
               />
             </svg>
-            <div class="chart-foot">
-              <span class="truncate">Peak: #8 GET /checkout</span>
-              <span>42.8ms</span>
-            </div>
           </div>
-
           <div class="chart-card">
             <div class="chart-head">
-              <span class="chart-label">Query latency</span>
-              <span class="chart-nums"><strong>Max 18.2ms</strong> <span class="muted">p95 14.1ms</span></span>
+              <span class="chart-title">Query latency</span>
+              <span class="chart-peak">Max 18.2ms</span>
             </div>
-            <svg viewBox="0 0 156 76" class="chart-svg" aria-hidden="true">
-              <line x1="0" y1="6" x2="156" y2="6" stroke="#27272a" stroke-dasharray="2 3" />
-              <line x1="0" y1="54" x2="156" y2="54" stroke="#3f3f46" stroke-dasharray="3 3" />
-              <line x1="0" y1="74" x2="156" y2="74" stroke="#27272a" />
+            <svg viewBox="0 0 156 44" class="chart-svg" aria-hidden="true">
+              <line x1="0" y1="6" x2="156" y2="6" class="grid-dash" />
+              <line x1="0" y1="40" x2="156" y2="40" class="grid-base" />
               <rect
                 v-for="(bar, i) in queryBars"
                 :key="i"
                 :x="bar.x"
-                :y="74 - bar.h"
-                width="8"
+                :y="bar.y"
+                :width="bar.w"
                 :height="bar.h"
                 rx="1.5"
-                :fill="bar.c"
-                opacity="0.85"
+                :class="`tone-${bar.tone}`"
+                :opacity="bar.op"
               />
             </svg>
-            <div class="chart-foot">
-              <span class="truncate">Slowest: select * from `order_items` where `order_id` = ?</span>
-              <span>18.2ms</span>
-            </div>
           </div>
-        </div>
-
-        <footer class="home-foot">
-          <span class="foot-dot"></span>
-          <span>Lens footprint <strong>&lt;1ms</strong></span>
-          <span>·</span>
-          <span>~0.6 KB HTML injected</span>
-          <span>·</span>
-          <span>Shadow DOM isolated</span>
-        </footer>
+        </section>
       </div>
 
-      <div v-else-if="activeTab === 'queries'" class="tab-pane p-queries">
-        <div class="q-toolbar">
-          <div class="q-summary">
-            <span><strong>14</strong> queries</span>
-            <span><strong class="mono">24.60 ms</strong> total</span>
-            <span class="q-n1-note"><span class="n1-dot"></span><strong>N+1</strong> in CheckoutController.php:38 · 8 calls</span>
+      <div v-else-if="activeTab === 'queries'">
+        <div class="subbar">
+          <div class="subbar-group">
+            <span><strong class="strong-mono">14</strong> queries</span>
+            <span class="strong-mono">26.60 ms</span>
+            <span class="soft-badge badge-warn">N+1 · 8 calls</span>
           </div>
-          <div class="q-tools">
-            <span class="conn-badge">mysql</span>
-            <span class="sort-chip">Sort: Order</span>
-          </div>
-        </div>
-
-        <div class="q-list">
-          <div class="q-row is-n1">
-            <button type="button" class="q-row-btn" @click="openQueryId = openQueryId === 'q1' ? null : 'q1'">
-              <span class="q-sql">
-                <span class="sql-kw">select</span> * <span class="sql-kw">from</span> `order_items` <span class="sql-kw">where</span> `order_items`.`order_id` = <span class="sql-num">42</span> <span class="sql-kw">and</span> `deleted_at` <span class="sql-kw">is null</span>
-              </span>
-              <span class="q-time is-warn">18.20ms</span>
-              <span class="q-src">CheckoutController.php:38</span>
-              <span class="q-badges">
-                <span class="q-badge-n1">N+1 ×8</span>
-                <span class="q-badge-hint" @click.stop="copyHint">{{ copiedHint ? 'copied' : "Try ->with('items')" }}</span>
-              </span>
-            </button>
-
-            <div v-if="openQueryId === 'q1'" class="q-expand">
-              <div class="q-card">
-                <div class="q-card-title">TRACE</div>
-                <div class="q-trace-line"><a>app/Http/Controllers/CheckoutController.php:38</a></div>
-                <div class="q-trace-line">app/Services/OrderPresenter.php:22</div>
-              </div>
-              <div class="q-card">
-                <div class="q-card-title">EXPLAIN</div>
-                <div v-if="explainDone" class="q-explain-lines">
-                  <div>order_items · type: ref · key: order_items_order_id_index · rows: 8</div>
-                </div>
-                <div v-else class="q-explain-hint">Run EXPLAIN to inspect indexes and scanned rows.</div>
-                <button type="button" class="explain-btn" @click="runExplain">
-                  {{ explainDone ? 'Run again' : 'Run EXPLAIN' }}
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div class="q-row">
-            <button type="button" class="q-row-btn" @click="openQueryId = openQueryId === 'q2' ? null : 'q2'">
-              <span class="q-sql">
-                <span class="sql-kw">select</span> * <span class="sql-kw">from</span> `coupons` <span class="sql-kw">where</span> `code` = <span class="sql-str">'SAVE20'</span> <span class="sql-kw">limit</span> <span class="sql-num">1</span>
-              </span>
-              <span class="q-time">1.14ms</span>
-              <span class="q-src">ApplyCouponAction.php:18</span>
+          <div class="subbar-group">
+            <input v-model="queryFilter" type="search" class="l-input" placeholder="Filter queries" aria-label="Filter queries" />
+            <button type="button" class="l-btn" @click="queriesSort = queriesSort === 'order' ? 'duration' : 'order'">
+              {{ queriesSort === 'order' ? 'Order' : 'Slowest' }}
             </button>
           </div>
         </div>
-      </div>
 
-      <div v-else-if="activeTab === 'livewire'" class="tab-pane p-livewire">
-        <div class="lw-toolbar">
-          <strong>2 components</strong>
-          <div class="lw-search-box">
-            <input v-model="livewireFilter" type="text" placeholder="Filter components" aria-label="Filter components" />
-          </div>
-        </div>
-
-        <div class="lw-list">
-          <div
-            class="lw-details"
-            :class="{ 'is-open': openComponent === 'lw-summary' }"
-            @mouseenter="hoveredComponent = 'lw-summary'"
-            @mouseleave="hoveredComponent = null"
-          >
-            <button type="button" class="lw-summary" @click="openComponent = openComponent === 'lw-summary' ? null : 'lw-summary'">
-              <span class="lw-num">1</span>
-              <span class="lw-main">
-                <span class="lw-head-line">
-                  <span class="lw-action is-update">update</span>
-                  <span class="lw-name">checkout.order-summary</span>
-                </span>
-                <span class="lw-action-summary">applyCoupon(), $set(couponCode)</span>
-              </span>
-              <span class="lw-meta">
-                <span>1 event</span>
-                <span>2 requests</span>
-                <span class="tabular-nums">17:24:12</span>
-              </span>
-            </button>
-
-            <div v-if="openComponent === 'lw-summary'" class="lw-expand">
-              <div class="lw-card">
-                <section>
-                  <h4>CALLS</h4>
-                  <div class="lw-line">applyCoupon("SAVE20")</div>
-                </section>
-                <section>
-                  <h4>UPDATES</h4>
-                  <div class="lw-line"><span class="strong">couponCode</span> = "SAVE20"</div>
-                </section>
-                <section>
-                  <h4>CHANGED</h4>
-                  <div class="lw-line">
-                    <span class="strong">discount</span>: <span class="muted strike">0</span> <span class="muted">→</span> <span>2000</span>
-                  </div>
-                  <div class="lw-line">
-                    <span class="strong">total</span>: <span class="muted strike">19990</span> <span class="muted">→</span> <span>17990</span>
-                  </div>
-                </section>
-                <section>
-                  <h4>DISPATCHED</h4>
-                  <div class="lw-line"><span class="strong">cart-updated</span> <span class="muted">object(1)</span></div>
-                </section>
-              </div>
-
-              <div class="lw-card">
-                <h4>STATE · 1.4 KB</h4>
-                <pre class="lw-json">{
-  "couponCode": "SAVE20",
-  "itemsCount": 3,
-  "subtotal": 19990,
-  "discount": 2000,
-  "total": 17990
-}</pre>
-              </div>
-            </div>
-          </div>
-
-          <div
-            class="lw-details"
-            :class="{ 'is-open': openComponent === 'lw-badge' }"
-            @mouseenter="hoveredComponent = 'lw-badge'"
-            @mouseleave="hoveredComponent = null"
-          >
-            <button type="button" class="lw-summary" @click="openComponent = openComponent === 'lw-badge' ? null : 'lw-badge'">
-              <span class="lw-num">2</span>
-              <span class="lw-main">
-                <span class="lw-head-line">
-                  <span class="lw-action is-mount">mount</span>
-                  <span class="lw-name">App\Livewire\CartBadge</span>
-                </span>
-              </span>
-              <span class="lw-meta">
-                <span class="tabular-nums">17:24:08</span>
-              </span>
-            </button>
-
-            <div v-if="openComponent === 'lw-badge'" class="lw-expand">
-              <div class="lw-card">
-                <p class="muted">Nothing changed in this request.</p>
-              </div>
-              <div class="lw-card">
-                <h4>STATE · 312 B</h4>
-                <pre class="lw-json">{ "count": 3 }</pre>
-              </div>
-            </div>
-          </div>
-
-          <div v-if="hoveredComponent" class="lw-hover-hint">
-            DOM outline active on page for <code>{{ hoveredComponent === 'lw-summary' ? 'checkout.order-summary' : 'App\\Livewire\\CartBadge' }}</code>
-          </div>
-        </div>
-      </div>
-
-      <div v-else-if="activeTab === 'brain'" class="tab-pane p-brain">
-        <div class="br-item" :class="{ 'is-open': brainOpen }">
-          <button type="button" class="br-row" @click="brainOpen = !brainOpen">
-            <span class="br-dot is-ok" title="Completed"></span>
-            <div class="br-info">
-              <span class="br-class">ProcessOrderWorkflow</span>
-              <div class="br-sub">
-                <span>3 tasks</span>
-                <span>·</span>
-                <span class="br-link">CheckoutController.php:42</span>
-                <span>·</span>
-                <span>wf-89c4a1</span>
-              </div>
-            </div>
-            <div class="br-right">
-              <span class="br-ms">28.4 ms</span>
-              <span class="muted">17:24:09</span>
-            </div>
+        <div
+          v-for="row in filteredQueries"
+          :key="row.id"
+          class="q-row"
+          :class="{ 'is-n1-row': row.n1 }"
+        >
+          <button type="button" class="q-summary" @click="openQueryId = openQueryId === row.id ? null : row.id">
+            <span class="q-sql">
+              <span v-for="(part, idx) in row.parts" :key="idx" :class="part.k ? `sql-${part.k}` : ''">{{ part.t }}</span>
+            </span>
+            <span class="q-ms" :class="row.slow ? 'is-err' : 'is-warn'">{{ row.ms.toFixed(2) }} ms</span>
+            <span class="q-file">{{ row.file }}</span>
+            <span class="q-badges">
+              <span v-if="row.n1" class="soft-badge badge-warn">N+1 ×{{ row.n1 }}</span>
+              <span v-if="row.slow" class="soft-badge badge-err">slow</span>
+            </span>
           </button>
 
-          <div v-if="brainOpen" class="br-split">
-            <div class="br-panel">
-              <div class="br-panel-head">
-                <span class="br-eyebrow">PIPELINE · 3 TASKS</span>
-                <span class="br-hint">Click a task to inspect</span>
-              </div>
-              <ol class="br-pipe-list">
-                <li v-for="task in brainTasks" :key="task.id" class="br-pipe-step">
-                  <button
-                    type="button"
-                    class="br-step-btn"
-                    :class="{ 'is-selected': selectedTask.id === task.id }"
-                    @click="selectedTaskId = task.id"
-                  >
-                    <span class="br-rail" aria-hidden="true">
-                      <span class="br-rail-dot is-ok"></span>
-                    </span>
-                    <span class="br-step-name">{{ task.name }}</span>
-                    <span class="br-step-ms">{{ task.time }}</span>
-                  </button>
-                </li>
-              </ol>
+          <div v-if="openQueryId === row.id" class="q-detail">
+            <div v-if="row.hint" class="q-hint-bar">
+              <span>Suggestion:</span>
+              <button type="button" class="l-btn mono-btn" @click.stop="copyHint">
+                {{ copiedHint ? 'Copied' : row.hint }}
+              </button>
             </div>
-
-            <div class="br-panel">
-              <div class="br-insp-head">
-                <div class="br-insp-id">
-                  <div class="br-insp-title">{{ selectedTask.name }}</div>
-                  <div class="br-insp-meta">
-                    <span class="br-dot-sm is-ok"></span>
-                    <span>{{ selectedTask.status }}</span>
-                    <span>·</span>
-                    <span>{{ selectedTask.time }}</span>
-                    <span>·</span>
-                    <span class="br-link">{{ selectedTask.file.split('/').pop() }}</span>
-                  </div>
+            <div class="two-col">
+              <div class="detail-box">
+                <div class="detail-heading">Trace</div>
+                <div v-for="(line, i) in row.trace" :key="i" class="trace-line" :class="{ 'is-link': i === 0 }">{{ line }}</div>
+              </div>
+              <div class="detail-box">
+                <div class="detail-head-row">
+                  <span class="detail-heading">Explain</span>
+                  <button type="button" class="l-btn" @click="explainDone = !explainDone">
+                    {{ explainDone ? 'Hide EXPLAIN' : 'Run EXPLAIN' }}
+                  </button>
                 </div>
-                <div class="br-insp-tabs">
+                <div v-if="explainDone" class="explain-out">{{ row.explain }}</div>
+                <div v-else class="explain-muted">Run EXPLAIN to inspect scanned rows and indexes.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div v-else-if="activeTab === 'timeline'">
+        <div class="subbar">
+          <div class="subbar-group">
+            <span class="strong-text">Server 42.8 ms</span>
+            <span class="muted-mono">14 queries 26.6 ms</span>
+          </div>
+          <div class="subbar-group mono-sm">
+            <span>TTFB <strong>38 ms</strong></span>
+            <span>LCP <strong>410 ms</strong></span>
+          </div>
+        </div>
+
+        <div class="wf-head">
+          <div class="wf-bar-wrap">
+            <span class="wf-bar bar-total"></span>
+            <span class="wf-lbl is-left">Total time <strong>42.8 ms</strong></span>
+          </div>
+        </div>
+        <div class="wf-head">
+          <div class="wf-bar-wrap">
+            <span class="wf-bar bar-phase"></span>
+            <span class="wf-lbl is-phase">Controller <strong>29.4 ms</strong></span>
+          </div>
+        </div>
+
+        <div class="wf-list">
+          <div v-for="(span, i) in timelineSpans" :key="i" class="wf-row">
+            <span class="wf-bar" :class="`tone-bg-${span.tone}`" :style="{ left: span.left, width: span.width }"></span>
+            <span class="wf-lbl" :style="{ left: span.left }">
+              <span class="wf-kind">{{ span.kind }}</span>
+              <span class="wf-name">{{ span.label }}</span>
+              <span class="wf-ms">{{ span.ms }}</span>
+              <span v-if="span.tag" class="soft-badge" :class="span.tone === 'warn' ? 'badge-warn' : 'badge-post'">{{ span.tag }}</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div v-else-if="activeTab === 'livewire'">
+        <div class="subbar">
+          <span class="strong-text">2 components</span>
+          <input v-model="livewireFilter" type="search" class="l-input" placeholder="Filter components" aria-label="Filter components" />
+        </div>
+
+        <div
+          v-for="item in filteredLivewire"
+          :key="item.id"
+          class="lw-row"
+          @mouseenter="hoveredComponent = item.name"
+          @mouseleave="hoveredComponent = null"
+        >
+          <button type="button" class="lw-summary" @click="openComponent = openComponent === item.id ? null : item.id">
+            <span class="lw-num">{{ item.num }}</span>
+            <span class="lw-main">
+              <span class="lw-title-row">
+                <span class="soft-badge" :class="item.action === 'update' ? 'badge-info' : 'badge-post'">{{ item.action }}</span>
+                <strong class="lw-name">{{ item.name }}</strong>
+              </span>
+              <span v-if="item.summary" class="lw-call-line">{{ item.summary }}</span>
+            </span>
+            <span class="lw-meta-right">
+              <span v-if="item.events">{{ item.events }}</span>
+              <span>{{ item.time }}</span>
+            </span>
+          </button>
+
+          <div v-if="openComponent === item.id" class="two-col lw-detail-pad">
+            <div class="detail-box mono-box">
+              <template v-if="item.calls">
+                <div class="detail-heading">Calls</div>
+                <div>{{ item.calls }}</div>
+                <div class="detail-heading spaced">Changed</div>
+                <div><span class="strong-text">total</span>: <span class="strike">{{ item.oldTotal }}</span> → <span class="post-text">{{ item.newTotal }}</span></div>
+                <div class="detail-heading spaced">Dispatched</div>
+                <div>{{ item.dispatched }}</div>
+              </template>
+              <div v-else class="explain-muted">Mounted during initial response.</div>
+            </div>
+            <div class="detail-box mono-box">
+              <div class="detail-heading">State · {{ item.stateSize }}</div>
+              <pre class="state-pre">{{ item.stateJson }}</pre>
+            </div>
+          </div>
+        </div>
+
+        <div v-if="hoveredComponent" class="hover-outline-bar">
+          DOM outline active on page for <code>{{ hoveredComponent }}</code>
+        </div>
+      </div>
+
+      <div v-else-if="activeTab === 'dumps'">
+        <div class="dump-row">
+          <div class="dump-head">
+            <span class="soft-badge badge-info">dump</span>
+            <strong class="dump-name">$cart</strong>
+            <span class="dump-file">CheckoutController.php:34</span>
+            <span class="dump-time">14:03:22</span>
+          </div>
+          <div class="dump-tree">
+            <button type="button" class="tree-toggle" @click="dumpExpanded = !dumpExpanded">
+              <span class="tree-caret">{{ dumpExpanded ? '▼' : '▶' }}</span>
+              <span>App\DTO\CartTotals</span>
+              <span class="muted-mono">{#418</span>
+            </button>
+            <div v-if="dumpExpanded" class="tree-children">
+              <div><span class="tree-key">subtotal</span>: <span class="sql-num">199.90</span></div>
+              <div><span class="tree-key">discount</span>: <span class="sql-num">40.00</span></div>
+              <div><span class="tree-key">coupon</span>: <span class="sql-str">"BETA20"</span></div>
+              <div><span class="tree-key">total</span>: <span class="sql-num">159.90</span></div>
+            </div>
+            <div>}</div>
+          </div>
+        </div>
+
+        <div class="dump-row">
+          <div class="dump-head">
+            <span class="soft-badge badge-post">http</span>
+            <strong class="dump-name">POST api.stripe.com/v1/charges</strong>
+            <span class="dump-file">ChargePaymentTask.php:31</span>
+            <span class="dump-time">14:03:22</span>
+          </div>
+          <pre class="dump-inline">{ "Authorization": "[redacted]", "status": 200 }</pre>
+        </div>
+      </div>
+
+      <div v-else-if="activeTab === 'inspect'">
+        <div class="inspect-subtabs">
+          <button
+            type="button"
+            class="seg-pill"
+            :class="{ 'is-sel': inspectSub === 'brain' }"
+            @click="inspectSub = 'brain'"
+          >
+            Brain <span class="seg-count">1</span>
+          </button>
+          <button
+            type="button"
+            class="seg-pill"
+            :class="{ 'is-sel': inspectSub === 'auth' }"
+            @click="inspectSub = 'auth'"
+          >
+            Auth <span class="seg-count">2</span>
+          </button>
+        </div>
+
+        <template v-if="inspectSub === 'brain'">
+          <div class="brain-head">
+            <span class="status-dot is-post"></span>
+            <strong class="brain-name">ProcessOrderWorkflow</strong>
+            <span class="brain-meta">3 tasks · CheckoutController.php:27</span>
+            <span class="brain-ms">28.4 ms</span>
+          </div>
+          <div class="two-col brain-grid">
+            <div class="detail-box">
+              <div class="detail-heading">Pipeline · 3 tasks</div>
+              <button
+                v-for="task in brainTasks"
+                :key="task.id"
+                type="button"
+                class="pipe-btn"
+                :class="{ 'is-sel': selectedTaskId === task.id }"
+                @click="selectedTaskId = task.id"
+              >
+                <span class="status-dot is-post"></span>
+                <span class="pipe-name">{{ task.name }}</span>
+                <span class="pipe-ms">{{ task.time }}</span>
+              </button>
+            </div>
+            <div class="detail-box">
+              <div class="detail-head-row">
+                <strong class="insp-task-name">{{ selectedTask.name }}</strong>
+                <div class="subbar-group">
                   <button
                     type="button"
-                    :class="{ active: inspectorTab === 'payload' }"
+                    class="l-btn"
+                    :class="{ 'is-sel-btn': inspectorTab === 'payload' }"
                     @click="inspectorTab = 'payload'"
                   >
                     Payload
                   </button>
                   <button
                     type="button"
-                    :class="{ active: inspectorTab === 'meta' }"
+                    class="l-btn"
+                    :class="{ 'is-sel-btn': inspectorTab === 'meta' }"
                     @click="inspectorTab = 'meta'"
                   >
                     Meta
                   </button>
                 </div>
               </div>
+              <pre class="state-pre">{{ inspectorTab === 'payload' ? selectedTask.payload : selectedTask.meta }}</pre>
+            </div>
+          </div>
+        </template>
 
-              <pre class="br-json">{{ JSON.stringify(inspectorTab === 'payload' ? selectedTask.payload : selectedTask.meta, null, 2) }}</pre>
+        <div v-else class="auth-wrap">
+          <div class="auth-user-row">
+            <span class="strong-text">User #42 <span class="muted-mono">(web)</span></span>
+            <span class="muted-mono">ada@example.com</span>
+          </div>
+          <div class="inset-box">
+            <div v-for="gate in gates" :key="gate.ability" class="auth-gate-row">
+              <span class="soft-badge badge-post">allow</span>
+              <strong class="gate-ability">{{ gate.ability }}</strong>
+              <span class="muted-mono">{{ gate.target }}</span>
+              <span class="gate-src">{{ gate.source }}</span>
             </div>
           </div>
         </div>
       </div>
 
-      <div v-else class="tab-pane p-dumps">
-        <section class="dump-row">
-          <header class="dump-row-head">
-            <span class="br-dot-sm is-warn"></span>
-            <strong class="dump-label">Checkout</strong>
-            <span class="dump-var">$order</span>
-            <span class="dump-file">CheckoutController.php:24</span>
-            <span class="dump-time">17:24:09</span>
-          </header>
-          <pre class="dump-pre"><span class="k">array:3</span> [
-  <span class="s">"id"</span> =&gt; <span class="n">42</span>
-  <span class="s">"status"</span> =&gt; <span class="s">"paid"</span>
-  <span class="s">"total"</span> =&gt; <span class="n">17990</span>
-]</pre>
-        </section>
+      <div v-else-if="activeTab === 'compare'">
+        <div class="subbar">
+          <span class="strong-mono">POST /checkout</span>
+          <span class="muted-mono">main → feat/cart-discounts</span>
+          <span class="soft-badge badge-err">+1 N+1</span>
+        </div>
 
-        <section class="dump-row">
-          <header class="dump-row-head">
-            <span class="br-dot-sm is-info"></span>
-            <strong class="dump-label">HTTP Client</strong>
-            <span class="dump-var">POST api.stripe.com/v1/charges</span>
-            <span class="dump-file">ChargePaymentTask.php:31</span>
-            <span class="dump-time">17:24:10</span>
-          </header>
-          <pre class="dump-pre"><span class="k">headers</span>: { <span class="s">"Authorization"</span>: <span class="s">"[redacted]"</span>, <span class="s">"Accept"</span>: <span class="s">"application/json"</span> }</pre>
-        </section>
+        <div class="cmp-grid">
+          <div class="cmp-cell">
+            <span class="cmp-lbl">Queries</span>
+            <div class="cmp-vals"><span class="dim-num">6 →</span> <strong>14</strong> <span class="err-text">+8</span></div>
+          </div>
+          <div class="cmp-cell">
+            <span class="cmp-lbl">N+1</span>
+            <div class="cmp-vals"><span class="dim-num">0 →</span> <strong>1</strong> <span class="err-text">+1</span></div>
+          </div>
+          <div class="cmp-cell">
+            <span class="cmp-lbl">Duration</span>
+            <div class="cmp-vals"><span class="dim-num">24.1 →</span> <strong>42.8ms</strong></div>
+          </div>
+          <div class="cmp-cell">
+            <span class="cmp-lbl">Memory</span>
+            <div class="cmp-vals"><span class="dim-num">4.2 →</span> <strong>4.8 MB</strong></div>
+          </div>
+        </div>
+
+        <div class="pane-pad-sm">
+          <div class="sec-heading">Query shape diff</div>
+          <div class="inset-box">
+            <div class="diff-row">
+              <span class="err-text">+</span>
+              <span class="diff-sql">select * from "order_items" where "order_items"."order_id" = ?</span>
+              <span class="muted-mono">0 → ×8</span>
+            </div>
+            <div class="diff-row">
+              <span class="dim-num">=</span>
+              <span class="diff-sql muted">select * from "orders" where "user_id" = ?</span>
+              <span class="muted-mono">×1</span>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
-
-    <footer class="lens-foot">
-      <span><strong>LaraDumps</strong> · Built with ♥ by Luan Freitas</span>
-      <span class="lens-foot-link">laradumps.dev →</span>
-    </footer>
   </div>
 </template>
 
 <style scoped>
 .lens-shell {
+  --ls-bg: #fafafa;
+  --ls-surface: #ffffff;
+  --ls-inset: #f4f4f5;
+  --ls-raised: #f4f4f5;
+  --ls-popover: #ffffff;
+  --ls-line: #e4e4e7;
+  --ls-line-strong: #d4d4d8;
+  --ls-divider: #f4f4f5;
+  --ls-strong: #09090b;
+  --ls-text: #18181b;
+  --ls-muted: #52525b;
+  --ls-faint: #71717a;
+  --ls-accent: #d97706;
+  --ls-accent-text: #b45309;
+  --ls-info: #0284c7;
+  --ls-info-soft: rgb(2 132 199 / 0.1);
+  --ls-info-ring: rgb(2 132 199 / 0.25);
+  --ls-post: #059669;
+  --ls-post-soft: rgb(5 150 105 / 0.1);
+  --ls-post-ring: rgb(5 150 105 / 0.25);
+  --ls-kind: #7c3aed;
+  --ls-warn: #b45309;
+  --ls-warn-soft: rgb(217 119 6 / 0.1);
+  --ls-warn-ring: rgb(217 119 6 / 0.28);
+  --ls-err: #dc2626;
+  --ls-err-soft: rgb(220 38 38 / 0.08);
+  --ls-err-ring: rgb(220 38 38 / 0.25);
+  --ls-sql-kw: #be123c;
+  --ls-sql-str: #0369a1;
+  --ls-sql-num: #b45309;
+
+  position: relative;
   border-radius: 10px;
-  border: 1px solid #3f3f46;
-  background: #09090b;
-  color: #e4e4e7;
+  border: 1px solid var(--ls-line);
+  background: var(--ls-surface);
+  color: var(--ls-text);
   font-family: var(--ld-font-sans);
-  font-size: 13px;
+  font-size: 12.5px;
+  line-height: 1.45;
   overflow: hidden;
   text-align: left;
-  box-shadow: 0 20px 50px -18px rgba(0, 0, 0, 0.55);
 }
 
+.dark .lens-shell {
+  --ls-bg: #09090b;
+  --ls-surface: #09090b;
+  --ls-inset: #111114;
+  --ls-raised: #18181b;
+  --ls-popover: #18181b;
+  --ls-line: #27272a;
+  --ls-line-strong: #3f3f46;
+  --ls-divider: #1f1f23;
+  --ls-strong: #f4f4f5;
+  --ls-text: #e4e4e7;
+  --ls-muted: #a1a1aa;
+  --ls-faint: #71717a;
+  --ls-accent: #f59e0b;
+  --ls-accent-text: #f59e0b;
+  --ls-info: #38bdf8;
+  --ls-info-soft: rgb(56 189 248 / 0.12);
+  --ls-info-ring: rgb(56 189 248 / 0.25);
+  --ls-post: #34d399;
+  --ls-post-soft: rgb(52 211 153 / 0.12);
+  --ls-post-ring: rgb(52 211 153 / 0.25);
+  --ls-kind: #c084fc;
+  --ls-warn: #fbbf24;
+  --ls-warn-soft: rgb(251 191 36 / 0.12);
+  --ls-warn-ring: rgb(251 191 36 / 0.28);
+  --ls-err: #f87171;
+  --ls-err-soft: rgb(248 113 113 / 0.12);
+  --ls-err-ring: rgb(248 113 113 / 0.28);
+  --ls-sql-kw: #fb7185;
+  --ls-sql-str: #7dd3fc;
+  --ls-sql-num: #fbbf24;
+}
+
+.dark .ld-mark-light { display: none; }
+html:not(.dark) .ld-mark-dark { display: none; }
+
 .lens-bar {
+  position: relative;
   display: flex;
   align-items: stretch;
   height: 36px;
-  background: #09090b;
-  border-bottom: 1px solid #27272a;
-  overflow: hidden;
+  background: var(--ls-surface);
+  border-bottom: 1px solid var(--ls-line);
 }
+
 .lens-brand {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0 11px;
-  border-right: 1px solid #27272a;
+  padding: 0 10px;
+  border: 0;
+  border-right: 1px solid var(--ls-line);
+  background: transparent;
+  cursor: pointer;
   flex: none;
 }
+
 .lens-nav {
   display: flex;
   align-items: stretch;
@@ -637,749 +868,723 @@ const queryBars = [
   overflow-y: hidden;
   scrollbar-width: none;
 }
-.lens-nav::-webkit-scrollbar {
-  display: none;
-}
+.lens-nav::-webkit-scrollbar { display: none; }
+
 .lens-tab {
   position: relative;
   display: inline-flex;
   align-items: center;
   gap: 5px;
   padding: 0 9px;
+  height: 100%;
   border: 0;
   background: transparent;
-  color: #a1a1aa;
+  color: var(--ls-muted);
+  font-family: var(--ld-font-sans);
   font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
-  flex: none;
   cursor: pointer;
+  transition: color 0.14s ease, background-color 0.14s ease;
 }
-.lens-tab.is-static { cursor: default; }
-.lens-tab:not(.is-static):hover {
-  color: #f4f4f5;
-  background: #18181b;
+.lens-tab:hover:not(.is-locked) {
+  color: var(--ls-strong);
+  background: var(--ls-inset);
 }
 .lens-tab.is-active {
-  color: #f4f4f5;
+  color: var(--ls-strong);
 }
 .lens-tab.is-active::after {
-  content: "";
+  content: '';
   position: absolute;
   left: 8px;
   right: 8px;
   bottom: 0;
   height: 2px;
-  background: #f59e0b;
+  background: var(--ls-accent);
 }
+.lens-tab.is-locked {
+  cursor: default;
+}
+
 .lens-tab-icon {
-  width: 14px;
-  height: 14px;
+  width: 13px;
+  height: 13px;
   flex: none;
-  opacity: 0.7;
+  opacity: 0.72;
 }
 .lens-tab.is-active .lens-tab-icon {
+  color: var(--ls-accent-text);
   opacity: 1;
-  color: #f59e0b;
 }
+
 .lens-tab-count {
   font-family: var(--ld-font-mono);
   font-size: 10.5px;
   line-height: 1;
+  color: var(--ls-faint);
   font-variant-numeric: tabular-nums;
-  color: #71717a;
 }
 .lens-tab.is-active .lens-tab-count {
-  color: #f59e0b;
+  color: var(--ls-accent-text);
 }
+
 .lens-tab-warn {
   padding: 1px 6px;
-  border-radius: 6px;
-  background: rgba(251, 191, 36, 0.12);
-  box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.28);
-  color: #fbbf24;
+  border-radius: 5px;
+  background: var(--ls-warn-soft);
+  color: var(--ls-warn);
+  box-shadow: inset 0 0 0 1px var(--ls-warn-ring);
+  font-family: var(--ld-font-mono);
   font-size: 10px;
   font-weight: 500;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
 }
 
 .lens-meta {
-  display: none;
+  position: relative;
+  display: inline-flex;
   align-items: center;
-  flex: none;
+  gap: 8px;
   padding: 0 10px;
-  border-left: 1px solid #27272a;
-  background: #09090b;
-  white-space: nowrap;
-  font-size: 12px;
+  border-left: 1px solid var(--ls-line);
+  flex: none;
 }
-@media (min-width: 720px) {
-  .lens-meta { display: flex; }
-}
-.lens-req-pill {
+
+.req-picker-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  max-width: 170px;
   padding: 3px 8px;
   border-radius: 6px;
-  background: #18181b;
+  border: 1px solid transparent;
+  background: var(--ls-inset);
   font-family: var(--ld-font-mono);
   font-size: 11px;
+  color: var(--ls-text);
+  cursor: pointer;
 }
-.req-method { color: #38bdf8; font-weight: 600; }
-.req-path { color: #f4f4f5; }
-.req-count { color: #71717a; }
-.lens-icon-sm { width: 12px; height: 12px; color: #71717a; }
-.lens-actions {
-  display: inline-flex;
+.req-picker-btn:hover {
+  border-color: var(--ls-line-strong);
+}
+
+.m-post { color: var(--ls-post); font-weight: 600; }
+.m-get { color: var(--ls-info); font-weight: 600; }
+.req-path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ls-strong);
+}
+.req-idx { color: var(--ls-faint); }
+.chev { color: var(--ls-faint); flex: none; }
+
+.lens-dur {
+  display: none;
+  font-family: var(--ld-font-mono);
+  font-size: 11px;
+  color: var(--ls-muted);
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 640px) {
+  .lens-dur { display: inline; }
+}
+
+.req-popover {
+  position: absolute;
+  top: 40px;
+  right: 8px;
+  width: 280px;
+  border-radius: 8px;
+  border: 1px solid var(--ls-line-strong);
+  background: var(--ls-popover);
+  box-shadow: 0 12px 28px -8px rgb(0 0 0 / 0.35);
+  overflow: hidden;
+  z-index: 20;
+}
+.req-pop-head {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--ls-line);
+  font-size: 11px;
+  color: var(--ls-muted);
+}
+.req-pop-row {
+  width: 100%;
+  display: flex;
   align-items: center;
-  gap: 14px;
-  margin-left: 14px;
-  color: #a1a1aa;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 0;
+  border-bottom: 1px solid var(--ls-divider);
+  background: transparent;
+  text-align: left;
+  font-family: var(--ld-font-mono);
+  font-size: 11.5px;
+  cursor: pointer;
 }
-.lens-actions svg { width: 13px; height: 13px; }
+.req-pop-row:last-child { border-bottom: 0; }
+.req-pop-row:hover { background: var(--ls-raised); }
+.req-pop-row.is-sel { background: color-mix(in srgb, var(--ls-accent) 11%, transparent); }
+.pop-method { width: 34px; flex: none; }
+.pop-path {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ls-strong);
+}
+.pop-warn-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ls-warn); flex: none; }
+.pop-status { color: var(--ls-faint); }
+.pop-dur { width: 46px; text-align: right; color: var(--ls-muted); }
 
 .lens-body {
-  background: #09090b;
-  min-height: 310px;
+  min-height: 296px;
 }
 
-.muted { color: #a1a1aa; }
-.mono { font-family: var(--ld-font-mono); }
-.strong { color: #f4f4f5; font-weight: 600; }
-.strike { text-decoration: line-through; }
-.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-/* Home Tab */
-.p-home {
-  padding: 14px 16px;
+.pane-pad {
+  padding: 12px 14px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
-.home-title-row {
+.pane-pad-sm {
+  padding: 10px 14px;
+}
+
+.home-summary-line {
   display: flex;
   align-items: baseline;
   gap: 8px;
-  color: #f4f4f5;
-  white-space: nowrap;
 }
-.home-title-row .mono { font-size: 12px; }
-.sec-title {
+.home-summary-line strong { color: var(--ls-strong); font-size: 13px; }
+.mono-muted { font-family: var(--ld-font-mono); font-size: 11.5px; color: var(--ls-muted); }
+
+.sec-heading {
   margin: 0 0 6px;
   font-size: 12px;
   font-weight: 500;
-  color: #a1a1aa;
-  letter-spacing: 0;
+  color: var(--ls-muted);
 }
-.sec-title b { font-family: var(--ld-font-mono); color: #f4f4f5; font-weight: 500; margin-left: 2px; }
+.sec-count { font-family: var(--ld-font-mono); color: var(--ls-strong); }
 
-.home-metrics {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-@media (min-width: 520px) {
-  .home-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-@media (min-width: 860px) {
-  .home-metrics { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-}
-.m-card {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-  padding: 8px 12px;
-  border: 1px solid #27272a;
+.inset-box {
   border-radius: 8px;
-  background: #111114;
-  color: inherit;
-  text-align: left;
-  font: inherit;
-  cursor: pointer;
-}
-.m-card:hover { border-color: #3f3f46; }
-.m-card.is-static { cursor: default; }
-.m-card.is-static:hover { border-color: #27272a; }
-.m-label {
-  font-size: 11px;
-  color: #a1a1aa;
-}
-.m-val {
-  font-family: var(--ld-font-mono);
-  font-size: 16px;
-  line-height: 1.25;
-  font-weight: 600;
-  color: #f4f4f5;
-}
-.m-val.is-warn { color: #fbbf24; }
-.m-note {
-  font-family: var(--ld-font-mono);
-  font-size: 10px;
-  color: #71717a;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.home-charts {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 10px;
-}
-@media (min-width: 600px) {
-  .home-charts { grid-template-columns: 1fr 1fr; }
-}
-.chart-card {
-  border: 1px solid #27272a;
-  border-radius: 8px;
-  padding: 10px 12px;
-  background: #111114;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-}
-.chart-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 8px;
-  font-size: 12px;
-  color: #a1a1aa;
-  white-space: nowrap;
-}
-.chart-label {
-  font-weight: 500;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.chart-nums {
-  flex: none;
-  font-family: var(--ld-font-mono);
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-}
-.chart-nums strong { color: #f4f4f5; margin-right: 6px; }
-.chart-svg { width: 100%; height: 68px; display: block; }
-.chart-foot {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  font-family: var(--ld-font-mono);
-  font-size: 11px;
-  color: #a1a1aa;
-}
-
-.issue-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border: 1px solid #27272a;
-  border-radius: 8px;
-  background: #111114;
+  border: 1px solid var(--ls-line);
+  background: var(--ls-inset);
   overflow: hidden;
 }
-.issue-list li + li {
-  border-top: 1px solid #1f1f23;
-}
-.issue-btn {
+
+.issue-row {
   width: 100%;
   display: flex;
   align-items: flex-start;
   gap: 8px;
   padding: 8px 12px;
   border: 0;
+  border-bottom: 1px solid var(--ls-divider);
   background: transparent;
-  color: inherit;
   text-align: left;
   cursor: pointer;
 }
-.issue-btn:hover { background: #18181b; }
-.dot {
-  width: 8px;
-  height: 8px;
+.issue-row:last-child { border-bottom: 0; }
+.issue-row:hover { background: var(--ls-raised); }
+
+.status-dot {
+  width: 7px;
+  height: 7px;
   margin-top: 5px;
   border-radius: 50%;
   flex: none;
 }
-.dot.is-warn { background: #fbbf24; }
-.issue-text {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.issue-text strong { font-size: 12.5px; color: #f4f4f5; }
+.status-dot.is-warn { background: var(--ls-warn); }
+.status-dot.is-err { background: var(--ls-err); }
+.status-dot.is-post { background: var(--ls-post); margin-top: 0; }
+
+.issue-main { flex: 1; min-width: 0; }
+.issue-title { display: block; font-weight: 500; color: var(--ls-strong); font-size: 12.5px; }
 .issue-sql {
   display: block;
   font-family: var(--ld-font-mono);
   font-size: 11.5px;
-  color: #a1a1aa;
+  color: var(--ls-muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .issue-src {
+  display: none;
+  flex: none;
   font-family: var(--ld-font-mono);
   font-size: 11px;
-  color: #71717a;
-  white-space: nowrap;
+  color: var(--ls-faint);
 }
-@media (max-width: 599px) {
-  .issue-btn { flex-wrap: wrap; }
-  .issue-src { flex-basis: 100%; padding-left: 16px; }
+@media (min-width: 640px) {
+  .issue-src { display: inline; }
 }
 
-.home-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  padding-top: 8px;
-  border-top: 1px solid #27272a;
-  font-size: 11px;
-  color: #a1a1aa;
-}
-.foot-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #34d399;
-}
-
-/* Queries Tab */
-.q-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 14px;
-  border-bottom: 1px solid #27272a;
-  font-size: 12px;
-}
-.q-summary {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  color: #a1a1aa;
-}
-.q-summary strong { color: #f4f4f5; }
-.q-n1-note { display: inline-flex; align-items: center; gap: 6px; }
-.n1-dot { width: 6px; height: 6px; border-radius: 50%; background: #f59e0b; }
-.q-tools { display: flex; align-items: center; gap: 8px; font-family: var(--ld-font-mono); font-size: 11px; }
-.conn-badge { color: #a1a1aa; }
-.sort-chip { padding: 3px 8px; border-radius: 5px; background: #18181b; color: #a1a1aa; }
-
-.q-row { border-bottom: 1px solid #27272a; }
-.q-row.is-n1 { background: rgba(251, 191, 36, 0.04); }
-.q-row-btn {
-  width: 100%;
+.metric-grid {
   display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 4px 12px;
-  padding: 10px 14px;
-  border: 0;
-  background: transparent;
-  color: inherit;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (min-width: 560px) {
+  .metric-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 760px) {
+  .metric-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+
+.metric-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--ls-line);
+  background: var(--ls-inset);
   text-align: left;
   cursor: pointer;
 }
-.q-row-btn:hover { background: rgba(255, 255, 255, 0.02); }
-.q-sql {
+.metric-card:hover:not(.is-static) { border-color: var(--ls-line-strong); }
+.metric-card.is-static { cursor: default; }
+
+.m-lbl { font-size: 11px; color: var(--ls-muted); }
+.m-val {
   font-family: var(--ld-font-mono);
-  font-size: 12.5px;
-  color: #e4e4e7;
-  word-break: break-word;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ls-strong);
+  font-variant-numeric: tabular-nums;
 }
-.sql-kw { color: #f87171; }
-.sql-str { color: #7dd3fc; }
-.sql-num { color: #fbbf24; }
-.q-time {
+.m-val.is-warn { color: var(--ls-warn); }
+.m-sub {
   font-family: var(--ld-font-mono);
-  font-size: 12px;
-  color: #a1a1aa;
-  text-align: right;
+  font-size: 10.5px;
+  color: var(--ls-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.q-time.is-warn { color: #f59e0b; }
-.q-src {
-  font-family: var(--ld-font-mono);
-  font-size: 11px;
-  color: #71717a;
+
+.chart-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
 }
-.q-badges {
+@media (min-width: 640px) {
+  .chart-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.chart-card {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--ls-line);
+  background: var(--ls-inset);
+}
+.chart-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 11.5px;
+  margin-bottom: 6px;
+}
+.chart-title { color: var(--ls-muted); font-weight: 500; }
+.chart-peak { font-family: var(--ld-font-mono); color: var(--ls-strong); }
+.chart-svg { display: block; width: 100%; height: 44px; }
+.grid-dash { stroke: var(--ls-line); stroke-dasharray: 2 3; }
+.grid-base { stroke: var(--ls-line); }
+.tone-info { fill: var(--ls-info); }
+.tone-warn { fill: var(--ls-warn); }
+.tone-post { fill: var(--ls-post); }
+
+.subbar {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--ls-line);
+  font-size: 12px;
+  color: var(--ls-muted);
 }
-.q-badge-n1 {
+.subbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.strong-text { color: var(--ls-strong); font-weight: 500; }
+.strong-mono { font-family: var(--ld-font-mono); color: var(--ls-strong); font-weight: 500; }
+.muted-mono { font-family: var(--ld-font-mono); font-size: 11px; color: var(--ls-muted); }
+.mono-sm { font-family: var(--ld-font-mono); font-size: 11.5px; }
+.mono-sm strong { color: var(--ls-strong); font-weight: 500; }
+
+.soft-badge {
+  display: inline-flex;
+  align-items: center;
   padding: 1px 6px;
-  border-radius: 6px;
-  background: rgba(251, 191, 36, 0.12);
-  box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.28);
-  color: #fbbf24;
+  border-radius: 5px;
   font-family: var(--ld-font-mono);
   font-size: 10px;
   font-weight: 500;
+  white-space: nowrap;
 }
-.q-badge-hint {
-  padding: 1px 6px;
+.badge-warn { background: var(--ls-warn-soft); color: var(--ls-warn); box-shadow: inset 0 0 0 1px var(--ls-warn-ring); }
+.badge-err { background: var(--ls-err-soft); color: var(--ls-err); box-shadow: inset 0 0 0 1px var(--ls-err-ring); }
+.badge-post { background: var(--ls-post-soft); color: var(--ls-post); box-shadow: inset 0 0 0 1px var(--ls-post-ring); }
+.badge-info { background: var(--ls-info-soft); color: var(--ls-info); box-shadow: inset 0 0 0 1px var(--ls-info-ring); }
+
+.l-input {
+  height: 26px;
+  width: 150px;
+  padding: 0 8px;
   border-radius: 6px;
-  border: 1px solid #3f3f46;
-  color: #e4e4e7;
-  font-family: var(--ld-font-mono);
-  font-size: 10px;
-}
-.q-expand {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 10px;
-  padding: 0 14px 12px;
-}
-@media (min-width: 640px) {
-  .q-expand { grid-template-columns: 1fr 1fr; }
-}
-.q-card {
-  padding: 10px 12px;
-  border-radius: 8px;
-  border: 1px solid #27272a;
-  background: #18181b;
-  font-family: var(--ld-font-mono);
-  font-size: 11.5px;
-}
-.q-card-title {
-  font-family: var(--ld-font-sans);
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  color: #a1a1aa;
-  margin-bottom: 6px;
-}
-.q-trace-line a { color: #38bdf8; text-decoration: none; }
-.q-explain-hint, .q-explain-lines { color: #e4e4e7; line-height: 1.5; }
-.explain-btn {
-  margin-top: 8px;
-  padding: 4px 10px;
-  border-radius: 6px;
-  border: 1px solid #3f3f46;
-  background: #18181b;
-  color: #f4f4f5;
+  border: 1px solid var(--ls-line);
+  background: var(--ls-inset);
+  color: var(--ls-strong);
   font-family: var(--ld-font-sans);
   font-size: 11.5px;
+}
+.l-input:focus { outline: none; border-color: var(--ls-accent); }
+
+.l-btn {
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid var(--ls-line);
+  background: var(--ls-inset);
+  color: var(--ls-muted);
+  font-size: 11.5px;
+  font-weight: 500;
   cursor: pointer;
 }
+.l-btn:hover { color: var(--ls-strong); border-color: var(--ls-line-strong); }
+.l-btn.is-sel-btn { border-color: var(--ls-line-strong); color: var(--ls-strong); background: var(--ls-raised); }
+.mono-btn { font-family: var(--ld-font-mono); color: var(--ls-strong); }
 
-/* Livewire Tab (matches LivewireTab.vue) */
-.lw-toolbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 8px 14px;
-  border-bottom: 1px solid #27272a;
-  font-size: 12px;
-  color: #f4f4f5;
-}
-.lw-search-box input {
-  width: 150px;
-  padding: 4px 8px;
-  border-radius: 6px;
-  border: 1px solid #27272a;
-  background: #18181b;
-  color: #f4f4f5;
-  font-size: 11.5px;
-  outline: none;
-}
-.lw-details { border-bottom: 1px solid #27272a; }
-.lw-details.is-open { background: rgba(245, 158, 11, 0.04); }
-.lw-summary {
+.q-row { border-bottom: 1px solid var(--ls-divider); }
+.q-row.is-n1-row { background: color-mix(in srgb, var(--ls-warn-soft) 32%, transparent); }
+
+.q-summary {
   width: 100%;
   display: grid;
-  grid-template-columns: 22px minmax(0, 1fr) auto;
-  gap: 8px 10px;
-  align-items: start;
-  padding: 10px 14px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3px 12px;
+  padding: 9px 14px;
   border: 0;
   background: transparent;
-  color: inherit;
   text-align: left;
   cursor: pointer;
 }
-.lw-summary:hover { background: rgba(245, 158, 11, 0.06); }
-.lw-num { font-family: var(--ld-font-mono); font-size: 11.5px; color: #71717a; padding-top: 2px; }
-.lw-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.lw-head-line { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.lw-action {
-  padding: 1px 6px;
-  border-radius: 4px;
-  font-size: 10.5px;
-  font-weight: 600;
-  text-transform: uppercase;
-  flex: none;
-}
-.lw-action.is-update { background: rgba(56, 189, 248, 0.16); color: #38bdf8; }
-.lw-action.is-mount { background: rgba(52, 211, 153, 0.16); color: #34d399; }
-.lw-name {
+.q-summary:hover { background: var(--ls-inset); }
+
+.q-sql {
   font-family: var(--ld-font-mono);
-  font-size: 12.5px;
-  color: #f4f4f5;
+  font-size: 12px;
+  color: var(--ls-text);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.lw-action-summary { font-family: var(--ld-font-mono); font-size: 11.5px; color: #a1a1aa; }
-.lw-meta {
-  display: flex;
-  gap: 10px;
-  font-size: 11.5px;
-  color: #a1a1aa;
+.sql-kw { color: var(--ls-sql-kw); }
+.sql-str { color: var(--ls-sql-str); }
+.sql-num { color: var(--ls-sql-num); }
+.q-ms { font-family: var(--ld-font-mono); font-size: 11.5px; text-align: right; font-variant-numeric: tabular-nums; }
+.q-ms.is-warn { color: var(--ls-warn); }
+.q-ms.is-err { color: var(--ls-err); }
+.q-file {
+  font-family: var(--ld-font-mono);
+  font-size: 11px;
+  color: var(--ls-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
-.lw-expand {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 10px;
-  padding: 0 14px 14px 44px;
-}
-@media (min-width: 640px) {
-  .lw-expand { grid-template-columns: 1fr 1fr; }
-}
-.lw-card {
-  padding: 10px 12px;
-  border-radius: 8px;
-  border: 1px solid #27272a;
-  background: #18181b;
-  font-family: var(--ld-font-mono);
-  font-size: 11.5px;
+.q-badges { display: flex; justify-content: flex-end; gap: 4px; }
+
+.q-detail {
+  padding: 0 14px 12px;
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
-.lw-card h4 {
-  margin: 0 0 3px;
-  font-family: var(--ld-font-sans);
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  color: #a1a1aa;
-}
-.lw-line { color: #e4e4e7; line-height: 1.55; }
-.lw-json { margin: 0; font-family: var(--ld-font-mono); font-size: 11.5px; line-height: 1.5; color: #86efac; }
-.lw-hover-hint {
-  padding: 7px 14px;
-  font-size: 11.5px;
-  color: #f59e0b;
-  background: rgba(245, 158, 11, 0.08);
-}
-
-/* Brain Tab (matches BrainView.vue) */
-.br-item.is-open { box-shadow: inset 2px 0 0 #f59e0b; }
-.br-row {
-  width: 100%;
-  display: grid;
-  grid-template-columns: 8px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px;
-  padding: 11px 14px;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.br-row:hover { background: rgba(255, 255, 255, 0.02); }
-.br-dot { width: 8px; height: 8px; border-radius: 50%; }
-.br-dot.is-ok, .br-rail-dot.is-ok, .br-dot-sm.is-ok { background: #34d399; }
-.br-dot-sm.is-warn { background: #f59e0b; }
-.br-dot-sm.is-info { background: #38bdf8; }
-.br-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.br-class { font-family: var(--ld-font-mono); font-weight: 600; font-size: 13px; color: #f4f4f5; }
-.br-sub {
+.q-hint-bar {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  font-family: var(--ld-font-mono);
-  font-size: 11px;
-  color: #71717a;
-}
-.br-link { color: #38bdf8; }
-.br-right {
-  display: flex;
-  gap: 10px;
-  font-family: var(--ld-font-mono);
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--ls-warn-ring);
+  background: var(--ls-warn-soft);
   font-size: 11.5px;
+  color: var(--ls-warn);
 }
-.br-ms { color: #f4f4f5; font-weight: 500; }
 
-.br-split {
+.two-col {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 10px;
-  padding: 2px 14px 14px;
+  gap: 8px;
 }
 @media (min-width: 640px) {
-  .br-split { grid-template-columns: 1fr 1.15fr; }
+  .two-col { grid-template-columns: 1fr 1fr; }
 }
-.br-panel {
-  border-radius: 8px;
-  border: 1px solid #27272a;
-  background: #18181b;
-  padding: 10px 12px;
-  min-width: 0;
-}
-.br-panel-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 8px;
-}
-.br-eyebrow {
-  font-family: var(--ld-font-mono);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  color: #71717a;
-}
-.br-hint { font-size: 10.5px; color: #71717a; }
 
-.br-pipe-list { list-style: none; margin: 0; padding: 0; }
-.br-pipe-step { position: relative; }
-.br-step-btn {
+.detail-box {
+  min-width: 0;
+  padding: 10px;
+  border-radius: 7px;
+  border: 1px solid var(--ls-line);
+  background: var(--ls-inset);
+  font-size: 11.5px;
+}
+.detail-heading {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ls-muted);
+  margin-bottom: 4px;
+}
+.detail-heading.spaced { margin-top: 8px; }
+.detail-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.trace-line { font-family: var(--ld-font-mono); line-height: 1.65; color: var(--ls-muted); word-break: break-all; }
+.trace-line.is-link { color: var(--ls-info); }
+.explain-out { font-family: var(--ld-font-mono); color: var(--ls-strong); line-height: 1.55; }
+.explain-muted { color: var(--ls-muted); font-size: 11.5px; }
+
+.wf-head {
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--ls-divider);
+}
+.wf-bar-wrap { position: relative; height: 22px; display: flex; align-items: center; }
+.wf-list { padding: 8px 14px; display: flex; flex-direction: column; gap: 6px; }
+.wf-row { position: relative; height: 24px; display: flex; align-items: center; }
+.wf-bar { position: absolute; left: 0; height: 6px; border-radius: 2px; }
+.bar-total { left: 0; width: 100%; background: var(--ls-info); opacity: 0.78; }
+.bar-phase { left: 28%; width: 62%; background: var(--ls-accent); opacity: 0.85; }
+.tone-bg-warn { background: var(--ls-warn); }
+.tone-bg-post { background: var(--ls-post); }
+.tone-bg-kind { background: var(--ls-kind); }
+.wf-lbl {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 7px;
+  border-radius: 4px;
+  background: var(--ls-surface);
+  font-family: var(--ld-font-mono);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.wf-lbl.is-left { padding-left: 0; }
+.wf-lbl.is-phase { left: 28%; }
+.wf-kind { font-size: 10px; color: var(--ls-faint); }
+.wf-name { color: var(--ls-strong); }
+.wf-ms { color: var(--ls-muted); }
+
+.lw-row { border-bottom: 1px solid var(--ls-divider); }
+.lw-summary {
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 6px 8px;
+  gap: 10px;
+  padding: 9px 14px;
   border: 0;
-  border-radius: 6px;
   background: transparent;
-  color: inherit;
   text-align: left;
   cursor: pointer;
 }
-.br-step-btn:hover { background: rgba(255, 255, 255, 0.04); }
-.br-step-btn.is-selected { background: rgba(255, 255, 255, 0.09); }
-.br-rail {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  align-self: stretch;
-  width: 12px;
-  flex: none;
-}
-.br-rail::before {
-  content: "";
-  position: absolute;
-  top: -6px;
-  bottom: -6px;
-  width: 1px;
-  background: #3f3f46;
-}
-.br-pipe-step:first-child .br-rail::before { top: 50%; }
-.br-pipe-step:last-child .br-rail::before { bottom: 50%; }
-.br-rail-dot {
-  width: 8px;
-  height: 8px;
-  margin: auto 0;
-  border-radius: 50%;
-  position: relative;
-  z-index: 1;
-}
-.br-step-name {
+.lw-summary:hover { background: var(--ls-inset); }
+.lw-num { font-family: var(--ld-font-mono); font-size: 11px; color: var(--ls-faint); width: 16px; }
+.lw-main { flex: 1; min-width: 0; }
+.lw-title-row { display: flex; align-items: center; gap: 8px; }
+.lw-name {
   font-family: var(--ld-font-mono);
-  font-size: 12px;
-  font-weight: 500;
-  color: #f4f4f5;
+  color: var(--ls-strong);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.br-step-ms { margin-left: auto; font-family: var(--ld-font-mono); font-size: 11px; color: #a1a1aa; flex: none; }
-
-.br-insp-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-.br-insp-id { min-width: 0; }
-.br-insp-title { font-family: var(--ld-font-mono); font-size: 12.5px; font-weight: 600; color: #f4f4f5; }
-.br-insp-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 5px;
-  margin-top: 2px;
-  font-family: var(--ld-font-mono);
-  font-size: 10.5px;
-  color: #a1a1aa;
-}
-.br-dot-sm { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
-.br-insp-tabs { display: flex; gap: 4px; flex: none; }
-.br-insp-tabs button {
-  padding: 2px 8px;
-  border-radius: 5px;
-  border: 1px solid #27272a;
-  background: transparent;
-  color: #a1a1aa;
+.lw-call-line { display: block; margin-top: 2px; font-family: var(--ld-font-mono); font-size: 11px; color: var(--ls-muted); }
+.lw-meta-right { display: flex; gap: 8px; font-family: var(--ld-font-mono); font-size: 11px; color: var(--ls-faint); flex: none; }
+.lw-detail-pad { padding: 0 14px 12px; }
+.mono-box { font-family: var(--ld-font-mono); line-height: 1.65; }
+.strike { color: var(--ls-faint); text-decoration: line-through; }
+.post-text { color: var(--ls-post); }
+.state-pre { margin: 0; white-space: pre-wrap; color: var(--ls-post); font-family: var(--ld-font-mono); font-size: 11.5px; line-height: 1.55; }
+.hover-outline-bar {
+  padding: 6px 14px;
+  background: var(--ls-inset);
+  border-top: 1px solid var(--ls-divider);
   font-size: 11px;
-  cursor: pointer;
+  color: var(--ls-info);
 }
-.br-insp-tabs button.active {
-  border-color: #3f3f46;
-  background: #27272a;
-  color: #f4f4f5;
-}
-.br-json {
-  margin: 0;
+
+.dump-row { padding: 10px 14px; border-bottom: 1px solid var(--ls-divider); }
+.dump-row:last-child { border-bottom: 0; }
+.dump-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 12px; }
+.dump-name { font-family: var(--ld-font-mono); color: var(--ls-strong); }
+.dump-file { font-family: var(--ld-font-mono); font-size: 11px; color: var(--ls-faint); }
+.dump-time { margin-left: auto; font-family: var(--ld-font-mono); font-size: 11px; color: var(--ls-faint); }
+.dump-tree {
+  padding: 8px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--ls-line);
+  background: var(--ls-inset);
   font-family: var(--ld-font-mono);
   font-size: 11.5px;
-  line-height: 1.55;
-  color: #86efac;
+  line-height: 1.65;
+}
+.tree-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font: inherit;
+  color: var(--ls-strong);
+  cursor: pointer;
+}
+.tree-caret { font-size: 10px; color: var(--ls-muted); }
+.tree-children { padding-left: 16px; }
+.tree-key { color: var(--ls-muted); }
+.dump-inline {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--ls-line);
+  background: var(--ls-inset);
+  font-family: var(--ld-font-mono);
+  font-size: 11.5px;
+  color: var(--ls-muted);
   overflow-x: auto;
 }
 
-/* Dumps Tab */
-.dump-row {
-  padding: 12px 14px;
-  border-bottom: 1px solid #27272a;
-}
-.dump-row-head {
+.inspect-subtabs {
   display: flex;
+  gap: 6px;
+  padding: 7px 14px;
+  border-bottom: 1px solid var(--ls-line);
+}
+.seg-pill {
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 6px;
-  font-size: 12px;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ls-muted);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
 }
-.dump-label { color: #f4f4f5; font-weight: 600; }
-.dump-var { font-family: var(--ld-font-mono); color: #e4e4e7; }
-.dump-file { font-family: var(--ld-font-mono); color: #71717a; }
-.dump-time { margin-left: auto; font-family: var(--ld-font-mono); color: #71717a; }
-.dump-pre {
-  margin: 0;
-  font-family: var(--ld-font-mono);
-  font-size: 12px;
-  line-height: 1.55;
-  color: #e4e4e7;
+.seg-pill:hover { color: var(--ls-strong); background: var(--ls-raised); }
+.seg-pill.is-sel {
+  border-color: var(--ls-line-strong);
+  background: var(--ls-raised);
+  color: var(--ls-strong);
 }
-.k { color: #71717a; }
-.s { color: #86efac; }
-.n { color: #7dd3fc; }
+.seg-count { font-family: var(--ld-font-mono); font-size: 10px; opacity: 0.75; }
 
-.lens-foot {
+.brain-head {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  padding: 8px 14px;
-  border-top: 1px solid #27272a;
-  background: #09090b;
-  font-size: 11px;
-  color: #a1a1aa;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--ls-divider);
 }
-.lens-foot strong { color: #f4f4f5; font-weight: 500; }
-.lens-foot-link { color: #f59e0b; }
+.brain-name { font-family: var(--ld-font-mono); color: var(--ls-strong); }
+.brain-meta { font-family: var(--ld-font-mono); font-size: 11px; color: var(--ls-faint); }
+.brain-ms { margin-left: auto; font-family: var(--ld-font-mono); color: var(--ls-muted); }
+.brain-grid { padding: 10px 14px; }
+@media (min-width: 640px) {
+  .brain-grid { grid-template-columns: 0.92fr 1.08fr; }
+}
+.pipe-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  text-align: left;
+  font-family: var(--ld-font-mono);
+  font-size: 11.5px;
+  color: var(--ls-text);
+  cursor: pointer;
+}
+.pipe-btn:hover { background: var(--ls-raised); }
+.pipe-btn.is-sel {
+  border-color: var(--ls-line-strong);
+  background: color-mix(in srgb, var(--ls-accent) 11%, transparent);
+}
+.pipe-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pipe-ms { color: var(--ls-faint); flex: none; }
+.insp-task-name { font-family: var(--ld-font-mono); color: var(--ls-strong); font-size: 12px; }
+
+.auth-wrap { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.auth-user-row { display: flex; justify-content: space-between; align-items: center; }
+.auth-gate-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--ls-divider);
+  font-size: 12px;
+}
+.auth-gate-row:last-child { border-bottom: 0; }
+.gate-ability { font-family: var(--ld-font-mono); color: var(--ls-strong); }
+.gate-src { margin-left: auto; font-family: var(--ld-font-mono); font-size: 11px; color: var(--ls-faint); }
+
+.cmp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--ls-divider);
+  border-bottom: 1px solid var(--ls-line);
+}
+@media (min-width: 640px) {
+  .cmp-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.cmp-cell { padding: 10px 12px; background: var(--ls-surface); }
+.cmp-lbl { display: block; font-size: 11px; color: var(--ls-faint); }
+.cmp-vals { margin-top: 2px; font-family: var(--ld-font-mono); }
+.cmp-vals strong { color: var(--ls-strong); }
+.dim-num { color: var(--ls-faint); }
+.err-text { color: var(--ls-err); font-weight: 600; }
+
+.diff-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--ls-divider);
+  font-family: var(--ld-font-mono);
+  font-size: 11.5px;
+}
+.diff-row:last-child { border-bottom: 0; }
+.diff-sql { flex: 1; min-width: 0; color: var(--ls-strong); overflow-wrap: anywhere; }
+.diff-sql.muted { color: var(--ls-muted); }
 </style>

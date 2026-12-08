@@ -69,7 +69,7 @@ export default defineConfig({
     nav: [
       { text: 'Docs', link: '/get-started/introduction', activeMatch: '^/(get-started|debug)/' },
       { text: 'Browser Lens', link: '/debug/lens', activeMatch: '^/debug/lens' },
-      { text: 'Release Notes', link: '/news-coverage/release-notes', activeMatch: '^/news-coverage/' },
+      { text: "What's New", link: '/news-coverage/whats-new', activeMatch: '^/news-coverage/' },
     ],
 
     socialLinks: [
@@ -119,6 +119,7 @@ export default defineConfig({
       {
         text: 'Project',
         items: [
+          { text: "What's New in v5", link: '/news-coverage/whats-new' },
           { text: 'Release Notes', link: '/news-coverage/release-notes' },
           { text: 'Upgrade Guide', link: '/news-coverage/upgrade-guide' },
           { text: 'Support & Source Code', link: '/news-coverage/support-and-sourcecode' },

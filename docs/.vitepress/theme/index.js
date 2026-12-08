@@ -6,9 +6,7 @@ import AppPreview from './components/AppPreview.vue'
 import BetaBanner from './components/BetaBanner.vue'
 import Contributors from './components/Contributors.vue'
 import DumpPreview from './components/DumpPreview.vue'
-import HomeCompare from './components/HomeCompare.vue'
 import HomeLanding from './components/HomeLanding.vue'
-import HomeOverview from './components/HomeOverview.vue'
 import LensShowcase from './components/LensShowcase.vue'
 import 'floating-vue/dist/style.css'
 import './custom.pcss'
@@ -37,9 +35,7 @@ export default {
     app.component('AppPreview', AppPreview)
     app.component('Contributors', Contributors)
     app.component('DumpPreview', DumpPreview)
-    app.component('HomeCompare', HomeCompare)
     app.component('HomeLanding', HomeLanding)
-    app.component('HomeOverview', HomeOverview)
     app.component('LensShowcase', LensShowcase)
   },
 }

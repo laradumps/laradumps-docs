@@ -28,7 +28,7 @@ function dismiss() {
   display: none;
 }
 html.has-beta-banner {
-  --vp-layout-top-height: 40px;
+  --vp-layout-top-height: 34px;
 }
 html.has-beta-banner .ld-beta-banner {
   position: fixed;
@@ -39,49 +39,49 @@ html.has-beta-banner .ld-beta-banner {
   justify-content: center;
   gap: 10px;
   height: var(--vp-layout-top-height);
-  padding: 0 44px;
-  background: #111110;
-  border-bottom: 1px solid #2a2a28;
-  color: rgba(255, 255, 255, 0.82);
-  font-size: 13px;
+  padding: 0 40px;
+  background: var(--ld-bg-alt);
+  border-bottom: 1px solid var(--ld-line);
+  color: var(--ld-text-2);
+  font-size: 12.5px;
   line-height: 1;
   white-space: nowrap;
 }
 .ld-beta-banner-tag {
-  padding: 3px 6px;
-  border-radius: 4px;
-  background: #f5b70a;
-  color: #111110;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--ld-brand-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ld-brand) 30%, transparent);
+  color: var(--ld-brand-text);
+  font-family: var(--ld-font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
 }
 .ld-beta-banner-text {
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .ld-beta-banner-link {
-  color: #f5b70a;
-  font-weight: 600;
+  color: var(--ld-text-1);
+  font-weight: 500;
   text-decoration: none;
 }
 .ld-beta-banner-link:hover {
-  text-decoration: underline;
+  color: var(--ld-brand-text);
 }
 .ld-beta-banner-close {
   position: absolute;
-  right: 12px;
-  width: 24px;
-  height: 24px;
+  right: 10px;
+  width: 22px;
+  height: 22px;
   border-radius: 4px;
-  color: rgba(255, 255, 255, 0.5);
-  font-size: 18px;
-  line-height: 24px;
+  color: var(--ld-text-3);
+  font-size: 16px;
+  line-height: 22px;
 }
 .ld-beta-banner-close:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
+  background: var(--ld-bg-hover);
+  color: var(--ld-text-1);
 }
 @media (max-width: 640px) {
   html.has-beta-banner .ld-beta-banner {
