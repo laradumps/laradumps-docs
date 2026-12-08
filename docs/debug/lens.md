@@ -159,7 +159,11 @@ Add the extension to `phpunit.xml`. Lens then keeps each test that fails or erro
 </extensions>
 ```
 
-To keep the passing tests too, add the `all` parameter:
+A failed test shows its message and the file and line that failed above every tab. **Needs attention** on Home lists it: click it to open the test.
+
+Lens keeps the last 100 of these records, so on a large suite only the last 100 failures stay.
+
+To keep the passing tests too, add the `all` parameter. Leave it off on a large suite: passing tests would push the failures out.
 
 ```xml
 <extensions>

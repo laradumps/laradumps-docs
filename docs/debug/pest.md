@@ -27,7 +27,7 @@ app:
 </extensions>
 ```
 
-Add `<parameter name="all" value="true"/>` inside `bootstrap` to keep the passing tests too.
+A failed test shows its message and the line that failed. Passing tests are not stored; add `<parameter name="all" value="true"/>` inside `bootstrap` to keep the passing tests too. Leave it off on a large suite: Lens keeps the last 100 records.
 
 ## Expectations
 
