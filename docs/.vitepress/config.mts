@@ -105,6 +105,7 @@ export default defineConfig({
           { text: 'PHP Helpers', link: '/debug/php' },
           { text: 'Laravel & Blade', link: '/debug/laravel' },
           { text: 'Browser Lens', link: '/debug/lens' },
+          { text: 'Lens plugins', link: '/debug/lens-plugins' },
           { text: 'Livewire & Volt', link: '/debug/livewire' },
           { text: 'Brain Workflows', link: '/debug/brain' },
           { text: 'Profiler', link: '/debug/profiler' },

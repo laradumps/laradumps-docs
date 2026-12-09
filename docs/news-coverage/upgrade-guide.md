@@ -45,9 +45,9 @@ app:
 
 With a wrong token, the app rejects the request and shows the IP that was rejected. See [Configuration](/get-started/configuration#server-token).
 
-### 4. Let `laradumps.yaml` move to format 3
+### 4. Let `laradumps.yaml` move to format 4
 
-`laradumps.yaml` has a new layout (`version: 3`). The package rewrites your file on the first dump, and the app does it when it opens the project. To do it yourself:
+`laradumps.yaml` has a new layout (`version: 4`). The package rewrites your file on the first dump, and the app does it when it opens the project. To do it yourself:
 
 ```bash
 vendor/bin/laradumps migrate
@@ -63,13 +63,13 @@ Most projects only call `ds()` and need no code change. Read on if you call `toS
 
 ## Breaking changes in version 5
 
-### `laradumps.yaml` format 3
+### `laradumps.yaml` format 4
 
 Settings are grouped into `app`, `project`, `ui` and `lens`, and some keys were renamed (`app.primary_host` is now `app.host`, `config.sleep` is now `ui.sleep`, and so on). What Laravel sends to the app lives in `app.observers`, next to what Lens records in `lens.observers`. Old files are migrated for you. If you set keys by hand or in scripts, see the [full key mapping](/get-started/configuration#migrating-from-format-1).
 
 ### Observers that moved to Lens
 
-The gate, cache, Artisan command, scheduled command and Livewire observers no longer send to the app. Their keys move to `lens.observers.*` when `laradumps.yaml` is migrated, off by default. Gates (**Auth** tab), cache (**Cache** tab), commands and scheduled commands (**Artisan** tab) and Livewire show in [Lens](/debug/lens).
+The gate, cache, Artisan command, scheduled command and Livewire observers no longer send to the app. Their keys move to `lens.observers.*` when `laradumps.yaml` is migrated, off by default, except Livewire, which is a [Lens plugin](/debug/lens-plugins) and is turned on. Gates (**Auth** tab), cache (**Cache** tab), commands and scheduled commands (**Artisan** tab) and Livewire show in [Lens](/debug/lens).
 
 These helpers are removed: `gateOn()`, `gateOff()`, `cacheOn()`, `cacheOff()`, `commandsOn()`, `commandsOff()`, `scheduledCommandOn()`, `scheduledCommandOff()`. Calling one is now a fatal error (undefined method), so search your code for them and remove the calls. Turn the matching `lens.observers.*` key on in `laradumps.yaml` instead:
 

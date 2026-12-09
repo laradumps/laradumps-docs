@@ -67,7 +67,7 @@ Lens uses the Console mark, adapted to light and dark pages, in its pill, its ta
 
 - **One protocol:** packages send to `POST /v5/ingest` on port `9191`. Values travel as structured trees instead of rendered HTML, and a PHP request's dumps go out together.
 - **New package majors:** `laradumps/laradumps` 6.x and `laradumps/laradumps-core` 5.x. The [JS and Go SDKs](/debug/js-and-go) speak v5 too.
-- **`laradumps.yaml` format 3:** `app`, `project`, `ui` and `lens` sections. `vendor/bin/laradumps migrate` converts an older file and keeps a `.bak`.
+- **`laradumps.yaml` format 4:** `app`, `project`, `ui` and `lens` sections. `vendor/bin/laradumps migrate` converts an older file and keeps a `.bak`.
 - **Health check:** `php artisan ds:check` checks `laradumps.yaml`, the connection to the app and Lens.
 - **MCP server** in the app for AI coding assistants. See [MCP Server](/debug/mcp-server).
 

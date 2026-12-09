@@ -12,12 +12,12 @@ Inspect every Livewire and Volt component rendered on the current page from the 
 
 ## Enable the observer
 
-Turn on `lens.observers.livewire` in `laradumps.yaml`:
+Livewire is a [Lens plugin](/debug/lens-plugins): on by default when `livewire/livewire` is installed. Turn it off in `laradumps.yaml`:
 
 ```yaml
 lens:
   observers:
-    livewire: true
+    livewire: false
 ```
 
 ## What you see in Lens

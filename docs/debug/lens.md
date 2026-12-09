@@ -254,6 +254,10 @@ Lens sets cookies on your local host, only while `APP_DEBUG=true` and Lens is on
 
 Lens also keeps small cookies for its own state, such as `laradumps_lens_off` (paused) and `laradumps_lens_mute` (muted tabs). Responses carry a `Server-Timing` header with the time spent in Laravel and in Lens, which you can read in your browser's network tab. Nothing leaves your machine.
 
+## Plugins
+
+Brain and Livewire come as [Lens plugins](/debug/lens-plugins): on by default, active only when their package is installed. `php artisan lens:install` turns them on and off, and a package can ship its own plugin.
+
 ## Custom screens (Adapter)
 
 Packages and applications can add their own dynamic tabs to Lens without rebuilding the frontend. Lens renders `kv`, `table`, `timeline` and `tree` blocks automatically, with search filtering and expandable row details.

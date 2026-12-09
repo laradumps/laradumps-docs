@@ -10,7 +10,7 @@ LaraDumps reads `laradumps.yaml` from your project root. Create it with `php art
 ## Minimal example
 
 ```yaml
-version: 3
+version: 4
 app:
   host: 127.0.0.1
   port: 9191
@@ -76,7 +76,7 @@ Control what Laravel events are forwarded straight to the Desktop App:
 | `app.observers.queries` | `false` | Stream executed SQL queries to the Desktop App. |
 | `app.observers.jobs` | `false` | Stream queued jobs (`Processing`, `Processed`, `Failed`) to the Desktop App. |
 | `app.observers.mail` | `false` | Capture sent mailables in the Desktop App. |
-| `app.observers.brain` | `false` | Capture `Brain\Workflows` and `Brain\Actions` events in the Desktop App. |
+| `app.observers.brain` | `true` | Capture `Brain\Workflows` and `Brain\Actions` events, when `r2luna/brain` is installed. See [Lens plugins](/debug/lens-plugins). |
 | `app.observers.http` | `false` | Capture outgoing Laravel `Http` client requests in the Desktop App. |
 | `app.observers.logs.*` | enabled | Filter Laravel log levels forwarded to the Desktop App (`info`, `warning`, `error`, `debug`, `critical`, `notice`, `emergency`, `alert`, `vendor`, `deprecated_message`, `boost_info`). |
 | `app.observers.profiler.*` | disabled | Profiler switches and `capture.*` categories. See [Profiler](/debug/profiler#settings). |
@@ -96,7 +96,7 @@ Lens records **Dumps**, **Queries**, **Logs**, **Jobs**, **Mail**, **Brain**, an
 | `lens.observers.cache` | `false` | Record cache hits, misses, and writes in the **Cache** tab. |
 | `lens.observers.commands` | `false` | Record Artisan commands in the **Artisan** tab. |
 | `lens.observers.scheduled_commands` | `false` | Record scheduled tasks in the **Artisan** tab. |
-| `lens.observers.livewire` | `false` | Record Livewire and Volt state in the **Livewire** tab. |
+| `lens.observers.livewire` | `true` | Record Livewire and Volt state in the **Livewire** tab, when `livewire/livewire` is installed. See [Lens plugins](/debug/lens-plugins). |
 | `lens.observers.eloquent` | `false` | Record model hydrations and saves in the **Models** tab. |
 | `lens.observers.events` | `false` | Record dispatched Laravel events in the **Events** tab. |
 | `lens.observers.views` | `false` | Record rendered Blade views in the **Views** tab. |
@@ -111,9 +111,9 @@ Upgrade legacy config files automatically:
 vendor/bin/laradumps migrate
 ```
 
-The command backs up your old file to `laradumps.yaml.bak` (and adds it to `.gitignore`) while converting top-level `observers.*`, `logs.*`, and `profiler.*` blocks into format 3.
+The command backs up your old file to `laradumps.yaml.bak` (and adds it to `.gitignore`) while converting top-level `observers.*`, `logs.*`, and `profiler.*` blocks into format 4. A format 3 file (`version: 3`) changes in one place only: the official [Lens plugins](/debug/lens-plugins) are turned on, so `app.observers.brain` and `lens.observers.livewire` become `true`, even when they were `false`. Turn one off again with `php artisan lens:install`.
 
-| Previous Key | Format 3 Key |
+| Previous Key | Format 4 Key |
 |---|---|
 | `app.primary_host` / `app.secondary_host` | `app.host` / `app.fallback_host` |
 | `app.project_path` / `app.workdir` / `app.wsl_config` | `project.path` / `project.workdir` / `project.wsl` |
