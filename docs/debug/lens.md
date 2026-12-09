@@ -90,7 +90,8 @@ Each page response carries its Lens request id in the `X-LaraDumps-Request` head
 | **Jobs** | Jobs the request queued, and the queries each job ran in the worker |
 | **Mail** | Mail sent, with headers, attachments and a preview at phone, tablet or desktop width |
 | **Brain** | [Brain](https://github.com/r2luna/brain) workflows the request ran, with each action and its payload |
-| **Livewire** | The components of the request, with their state and earlier updates of the same component, shown as soon as Livewire applies them. Hover a row to outline the component on the page. Needs Livewire 4 and `lens.observers.livewire` |
+| **Livewire** | The components of the request, with their state and earlier updates of the same component, shown as a tree of the components on the page. Hover a component to outline it on the page; click it to open its state and history. Needs Livewire 4 and `lens.observers.livewire` |
+| **Inertia** | The page visits of the request: first load, visits, partial reloads and prefetches, with component, props and their sizes, what changed since the last visit to the same component, validation errors and timing. The tab shows the page's Vue or React components as a tree; the page component holds the visits. Needs Inertia 2 and `lens.observers.inertia`. See [Inertia](/debug/inertia) |
 | **Auth** | Gate and policy checks: ability, result and where it was called. Needs `lens.observers.gate` |
 | **Cache** | Cache reads and writes of the request. Needs `lens.observers.cache` |
 | **Artisan** | Artisan commands and scheduled commands, with their output. Needs `lens.observers.commands` or `lens.observers.scheduled_commands` |
@@ -228,9 +229,13 @@ With [Laravel Boost](https://github.com/laravel/boost) installed, `php artisan b
 The gear in the panel opens **Settings**:
 
 - **Theme** (`Appearance`): Auto (follows the system), Lens Dark, Lens Light, Slate Indigo, Warm Stone or Sixteen 98.
+- **Glass** (`Appearance`): makes the panel translucent, so the page shows through it, blurred. The slider sets how much, from Off to 100%. It applies to the docked panel, not to the dedicated tab view.
+
+  ![Lens with Glass on, the page blurred behind the panel](/lens/lens-glass.webp)
+
 - **Panel**: dock to the bottom, flag new requests in the tab title while using the dedicated tab view, or toggle icons on tabs.
 - **Visible tabs**: hides selected tabs from the top bar and Home cards (browser-saved, across ports on the same host). Requests still keep recording them — if a request has entries for a hidden tab, a **`+N hidden`** chip appears at the end of the bar so you can jump straight into it.
-- **Observers (`laradumps.yaml`)**: enables or disables `lens.observers.*` (`livewire`, `cache`, `gate`, `commands`, `scheduled_commands`, `eloquent`, `events`, `views`, `notifications`, `request`) directly in `laradumps.yaml` from the browser; disabled observers are not recorded at all. Changes apply from the next request (reload once after turning on `livewire`).
+- **Observers (`laradumps.yaml`)**: enables or disables `lens.observers.*` (`livewire`, `inertia`, `cache`, `gate`, `commands`, `scheduled_commands`, `eloquent`, `events`, `views`, `notifications`, `request`) directly in `laradumps.yaml` from the browser; disabled observers are not recorded at all. Changes apply from the next request (reload once after turning on `livewire` or `inertia`).
 
 ## Limits
 
@@ -321,4 +326,24 @@ class InertiaAdapter implements LensScreenAdapter
 }
 
 Lens::extend('inertia', InertiaAdapter::class);
+```
+
+An adapter runs after the response is ready. `$screen->request()` and `$screen->response()` return them (`null` for jobs, commands and tests), and a closure gets them as its second and third arguments:
+
+```php
+use Illuminate\Http\Request;
+use LaraDumps\LaraDumps\Lens\{Lens, LensScreen};
+use Symfony\Component\HttpFoundation\Response;
+
+Lens::extend('response', function (LensScreen $screen, ?Request $request, ?Response $response) {
+    if ($request === null || $response === null) {
+        return;
+    }
+
+    $screen->label('Response')->kv([
+        'Route' => $request->route()?->getName(),
+        'Status' => $response->getStatusCode(),
+        'Type' => $response->headers->get('Content-Type'),
+    ]);
+});
 ```

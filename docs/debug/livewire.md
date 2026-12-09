@@ -25,7 +25,15 @@ lens:
 - **Mounted components:** Class name, component ID, and hydrate/render timing.
 - **Public properties:** Current state values inspected without adding extra `ds()` calls.
 - **Updates & dispatched events:** Subsequent Livewire network round-trips update the drawer incrementally.
-- **Live DOM outline:** Hover over a component row in Lens to highlight its bounding box on the actual page.
+- **Live DOM outline:** Hover over a component in the tree to highlight its bounding box on the actual page.
+
+## Component tree
+
+The tab lists the Livewire components on the page as a tree, nested the way they are in the page. Each component shows its last action (`mount`, `update`, `call`) and how many times it ran; a dot marks the components updated by the latest request.
+
+Click a component to open its drawer: its current state and every request that touched it, with the calls and dispatched events of each. Press <kbd>Esc</kbd> or × to close it. Filter the tree by name with the search field.
+
+![The Livewire tab with the component tree and a component's drawer](/lens/lens-livewire-tree.webp)
 
 ::: info Upgrading from v4?
 The legacy `#[Ds]` PHP attribute for Livewire 3 was removed in v5. Enable `lens.observers.livewire: true` instead, or call `ds($this->state)` directly inside lifecycle hooks.

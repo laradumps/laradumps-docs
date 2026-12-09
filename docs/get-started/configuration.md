@@ -97,6 +97,7 @@ Lens records **Dumps**, **Queries**, **Logs**, **Jobs**, **Mail**, **Brain**, an
 | `lens.observers.commands` | `false` | Record Artisan commands in the **Artisan** tab. |
 | `lens.observers.scheduled_commands` | `false` | Record scheduled tasks in the **Artisan** tab. |
 | `lens.observers.livewire` | `true` | Record Livewire and Volt state in the **Livewire** tab, when `livewire/livewire` is installed. See [Lens plugins](/debug/lens-plugins). |
+| `lens.observers.inertia` | `true` | **Inertia** tab, when `inertiajs/inertia-laravel` is installed. A missing key counts as `true`. See [Inertia](/debug/inertia). |
 | `lens.observers.eloquent` | `false` | Record model hydrations and saves in the **Models** tab. |
 | `lens.observers.events` | `false` | Record dispatched Laravel events in the **Events** tab. |
 | `lens.observers.views` | `false` | Record rendered Blade views in the **Views** tab. |

@@ -107,6 +107,7 @@ export default defineConfig({
           { text: 'Browser Lens', link: '/debug/lens' },
           { text: 'Lens plugins', link: '/debug/lens-plugins' },
           { text: 'Livewire & Volt', link: '/debug/livewire' },
+          { text: 'Inertia', link: '/debug/inertia' },
           { text: 'Brain Workflows', link: '/debug/brain' },
           { text: 'Profiler', link: '/debug/profiler' },
           { text: 'Xdebug', link: '/debug/xdebug' },
