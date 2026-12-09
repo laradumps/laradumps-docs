@@ -71,7 +71,8 @@ To hide it for one browser session only, hold `Shift` and click the **✕** on t
 - **Minimize** (`Esc`) folds the docked panel to a bar.
 - **Open in a new tab**: open the **More (`⋯`)** menu in the top bar and choose **Open in a new tab** (or navigate to `/_laradumps/lens/tab`) to run Lens in a dedicated full-page browser tab. While the tab is open, the in-page drawer stays hidden automatically and restores when you close the tab.
 - **Install as a PWA**: from the standalone `/_laradumps/lens/tab` view in Chromium browsers (Chrome, Edge, Brave, Arc), click the install button in the address bar to install Lens as a standalone app window with its own Dock/taskbar icon (`manifest.webmanifest` + local service worker).
-- **Requests**: the list on the right holds every request of the page: the page itself, AJAX, Livewire and Inertia. `↑` and `↓` move between them. Drag its edge to resize it; double-click the edge to reset.
+- **Requests**: the list on the right holds the requests of the page: the page itself, AJAX, Livewire and Inertia. `↑` and `↓` move between them. Drag its edge to resize it; double-click the edge to reset.
+- **HTTP, Background, All**: the row above the list picks what it shows. **HTTP** (the default) lists what this browser did. **Background** lists queued jobs, Artisan and scheduled commands, tests and requests made without a page (see [Outside the page](#outside-the-page)). **All** lists both in the order they ran. Each shows how many records it holds, and Lens remembers your choice.
 - **Pause** on a tab (for example Queries) stops new requests from recording that tab, so the list stops piling up. What is already there stays.
 
 Lens reads nothing while the tab is in the background, even when the page keeps sending AJAX. One read catches up when you come back.
@@ -82,7 +83,7 @@ Each page response carries its Lens request id in the `X-LaraDumps-Request` head
 
 | Tab | What it shows |
 |---|---|
-| **Home** | Counts for the requests of the page (queries, dumps, Livewire, logs, jobs, mail), **Needs attention** (error responses, failed queries and jobs, error logs, N+1, duplicate and slow queries) and the slowest requests. Records from outside the page (Artisan, workers, API calls) stay in the request list and are left out of Home, unless the page has no requests of its own |
+| **Home** | Counts for the requests of the page (queries, dumps, Livewire, logs, jobs, mail), **Needs attention** (error responses, failed queries and jobs, error logs, N+1, duplicate and slow queries) and the slowest requests. Records from outside the page (Artisan, workers, API calls) stay in the request list and are left out of Home, unless the page has no requests of its own. **Copy for AI** puts everything on Home (the requests, every issue, the counts and both charts) on the clipboard as Markdown, to paste into an AI chat |
 | **Dumps** | The `ds()` calls of the request |
 | **Logs** | Log entries written during the request |
 | **Queries** | Each SQL statement in the order it ran, with time, source and its flags (see below) |
@@ -136,7 +137,7 @@ Requests made with Laravel's `Http` client show in **Dumps**, one entry for the 
 
 ## Outside the page
 
-Lens also records work that has no page of its own. These records show in the request list the next time Lens reads (when you open it, focus the tab or the page makes a request):
+Lens also records work that has no page of its own. These records show under **Background** (and **All**) in the request list the next time Lens reads (when you open it, focus the tab or the page makes a request):
 
 - **Artisan commands** you run, with what they did. Long-running commands (`queue:work`, `horizon`, `schedule:work`, `serve`, `octane:*`, `reverb:start`, `tinker` and similar) are left out.
 - **Queued jobs** a worker runs, also when no page queued them. A job queued by a command shows under that command.
@@ -226,7 +227,7 @@ With [Laravel Boost](https://github.com/laravel/boost) installed, `php artisan b
 
 The gear in the panel opens **Settings**:
 
-- **Theme** (`Appearance`): system, light, dark or terminal, plus dark brightness and light warmth.
+- **Theme** (`Appearance`): Auto (follows the system), Lens Dark, Lens Light, Slate Indigo, Warm Stone or Sixteen 98.
 - **Panel**: dock to the bottom, flag new requests in the tab title while using the dedicated tab view, or toggle icons on tabs.
 - **Visible tabs**: hides selected tabs from the top bar and Home cards (browser-saved, across ports on the same host). Requests still keep recording them — if a request has entries for a hidden tab, a **`+N hidden`** chip appears at the end of the bar so you can jump straight into it.
 - **Observers (`laradumps.yaml`)**: enables or disables `lens.observers.*` (`livewire`, `cache`, `gate`, `commands`, `scheduled_commands`, `eloquent`, `events`, `views`, `notifications`, `request`) directly in `laradumps.yaml` from the browser; disabled observers are not recorded at all. Changes apply from the next request (reload once after turning on `livewire`).
