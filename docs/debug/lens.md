@@ -5,7 +5,7 @@
   <span class="ld-scope is-brand">In-Browser Panel</span>
 </div>
 
-Lens is a panel inside your Laravel pages. It shows what each request of the page did — dumps, queries, logs, jobs, mail, HTTP calls, [Brain workflows](/debug/brain), and [Livewire components](/debug/livewire) — without switching windows.
+Lens is a panel inside your Laravel pages. It shows what each request of the page did — dumps, queries, logs, jobs, mail, HTTP calls, [Brain workflows](/debug/brain), [Livewire components](/debug/livewire), and [Inertia visits](/debug/inertia) — without switching windows.
 
 Queries, jobs, mail, HTTP client calls, and Brain workflows are recorded automatically in Lens, and can also be streamed to the Desktop App via `app.observers.*` in `laradumps.yaml`.
 

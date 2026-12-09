@@ -207,7 +207,7 @@ const docLinks = [
         </h1>
 
         <p class="hero-lead">
-          Replace <code>dd()</code> with <code>ds()</code>. Inspect dumps, SQL queries, Livewire state, Brain workflows, and Xdebug profiles in the desktop app or straight inside your browser with <strong>Lens</strong>.
+          Replace <code>dd()</code> with <code>ds()</code>. Inspect dumps, SQL queries, Livewire state, Inertia visits, Brain workflows, and Xdebug profiles in the desktop app or straight inside your browser with <strong>Lens</strong>.
         </p>
 
         <div class="hero-actions">
