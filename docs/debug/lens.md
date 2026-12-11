@@ -101,7 +101,7 @@ Each page response carries its Lens request id in the `X-LaraDumps-Request` head
 | **Notifications** | Notifications sent across channels and broadcasts dispatched during the request. Needs `lens.observers.notifications` |
 | **Request** | Matched route, action, middleware, parameters, headers and session data. Needs `lens.observers.request` |
 | **Timeline** | Unified waterfall of Laravel phases, queries, HTTP calls, cache ops, mails, events, your own spans and Browser Web Vitals |
-| **History** | Past requests kept on disk for 7 days, searchable by route, path or method, status and time. Click one to open it, or clear them all |
+| **History** | Off by default: turn it on in **Settings** (`lens.observers.history: true`). Past requests kept on disk for 7 days, searchable by route, path or method, status and time. Click one to open it, or clear them all |
 | **Compare** | The latest run against a saved baseline. Shows once a baseline exists |
 
 ```yaml
@@ -213,7 +213,11 @@ php artisan lens:requests --route="GET /orders"
 php artisan lens:queries {id}                  # the queries of one request, by shape
 php artisan lens:queries {id} --shape=3 --explain
 php artisan lens:compare "GET /orders"         # latest run against its baseline, as Markdown
+php artisan lens:context {id}                  # everything recorded for one request, as one redacted Markdown report
+php artisan lens:context {id} --item={item}    # the same, with one item first and in full
 ```
+
+**Copy for AI**, in a request's menu and on each dump, query, log and Livewire row, copies a short summary and the `lens:context` line that loads the rest, so an AI agent with a shell can read the full report. On a Livewire row it also saves the component's state for that request (with `APP_ENV=local` only), and `lens:context` prints it redacted.
 
 `lens:compare` exits with `2` while the latest run is worse than the baseline, so a script or CI step can stop on it. Add `--json` for JSON.
 
@@ -246,7 +250,7 @@ Lens keeps its work small so a page stays fast:
 - A page stops recording at 2 MB, and the drawer says so.
 - Records live for 10 minutes, up to 100 per page.
 - While the drawer is open, Lens reads new records every 5 seconds.
-- **History** keeps every request in `storage/framework/laradumps/lens/history.ndjson` for 7 days and up to 16 MB; past that it drops the oldest half. A search shows the newest 200 matches. **Clear history** in the tab deletes the file.
+- **History**, once turned on, keeps every request in `storage/framework/laradumps/lens/history.ndjson` for 7 days and up to 16 MB; past that it drops the oldest half. A search shows the newest 200 matches. **Clear history** in the tab deletes the file.
 
 ## Cookies
 
