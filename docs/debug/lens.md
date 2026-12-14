@@ -45,7 +45,7 @@ Lens is on when all of these are true:
 - the request comes from a browser, not from the console or a test;
 - the response is an HTML page with a `</body>` tag.
 
-Lens answers only pages opened on `localhost`, `127.0.0.1`, `*.test` or `*.localhost`, and never requests that came through a proxy (`X-Forwarded-*` headers). To use it on another local host name, list it under `lens.hosts`:
+Lens answers only pages opened on `localhost`, `127.0.0.1`, `*.test` or `*.localhost`, only when `APP_URL` is one of those hosts too, and never requests that came through a proxy (`X-Forwarded-*` headers). Checking `APP_URL` keeps a public site that left `APP_DEBUG` on from opening Lens to anyone who sends `Host: localhost`. To use it on another host name, list it under `lens.hosts`:
 
 ```yaml
 lens:
