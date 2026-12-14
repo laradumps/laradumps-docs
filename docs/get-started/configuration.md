@@ -31,7 +31,7 @@ Settings you toggle inside the Desktop App or CLI are saved straight back into t
 | `app.host` | `127.0.0.1` | Host where the Desktop App listens. Use `host.docker.internal` inside Docker on macOS/Windows. |
 | `app.fallback_host` | `host.docker.internal` | Secondary host tried when `app.host` cannot be reached. |
 | `app.port` | `9191` | HTTP port used by `/v5/ingest`. |
-| `app.token` | — | Optional shared token when connecting over SSH or a non-local server (`X-LaraDumps-Token`). |
+| `app.token` | `'123456'` | Server token sent as `X-LaraDumps-Token` (Settings → Integrations → Server token). The default `123456` works only from this machine and from containers (Docker bridges, WSL2, Docker Desktop), never from a browser page that is not on a local host. Homestead, other VMs and other computers need your own token in the app and here. |
 | `app.in_testing` | `false` | Keep dumps enabled while Pest or PHPUnit runs. |
 | `project.path` | — | Local project directory so editor links map cleanly from containers or VMs. |
 | `project.workdir` | `/var/www/html` | Container working directory mapped to `project.path`. |
