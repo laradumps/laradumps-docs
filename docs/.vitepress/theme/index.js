@@ -17,10 +17,12 @@ export default {
     h(DefaultTheme.Layout, null, {
       'layout-top': () =>
         h(BetaBanner, {
-          storageKey: 'ld-v5-beta-banner',
+          storageKey: 'ld-v5-beta-banner-survey',
           text: 'You are reading the LaraDumps v5 docs. v5 is in public beta.',
           linkText: 'v4 docs',
           href: 'https://laradumps.dev',
+          surveyText: '7 quick questions',
+          surveyHref: 'https://docs.google.com/forms/d/e/1FAIpQLSdsPr64dzTiChXlPTNmsGX7Gi0t-KgrjFRCsE7VvjvXWepTSA/viewform',
         }),
     }),
   enhanceApp({ app }) {
