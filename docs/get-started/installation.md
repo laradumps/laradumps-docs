@@ -18,11 +18,13 @@ Download the newest `v5.0.0-beta` build for your system from [GitHub Releases](h
 
 :::tabs
 == macOS
-Download the `.dmg` (`arm64` for Apple Silicon, the other one for Intel) and drag LaraDumps to Applications. The beta is not notarized yet, so macOS blocks the first launch. Clear the quarantine flag once:
+Download the `.dmg` (`arm64` for Apple Silicon, the other one for Intel) and drag LaraDumps to Applications. The app is not signed with an Apple certificate, so macOS blocks the first launch. To allow it:
 
-```bash
-xattr -dr com.apple.quarantine /Applications/LaraDumps.app
-```
+1. Open LaraDumps once and close the warning.
+2. Open **System Settings** → **Privacy & Security** and click **Open Anyway** next to LaraDumps.
+3. Confirm when macOS asks again.
+
+You only do this on the first install. Updates from inside the app are not blocked.
 
 == Linux
 Download the `.AppImage`, make it executable and run it:
