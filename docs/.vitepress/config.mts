@@ -10,7 +10,7 @@ export default defineConfig({
     [
       'script',
       {},
-      "try{if(localStorage.getItem('ld-v5-beta-banner-v4')!=='hidden')document.documentElement.classList.add('has-beta-banner')}catch(e){document.documentElement.classList.add('has-beta-banner')}",
+      "try{if(localStorage.getItem('ld-v5-beta-banner-v4-survey')!=='hidden')document.documentElement.classList.add('has-beta-banner')}catch(e){document.documentElement.classList.add('has-beta-banner')}",
     ],
     ['link', { rel: 'preconnect', href: 'https://fonts.googleapis.com' }],
     ['link', { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' }],
