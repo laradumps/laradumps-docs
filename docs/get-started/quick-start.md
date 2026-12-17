@@ -2,11 +2,11 @@
 
 <div class="ld-scopes">
   <span class="ld-scope is-brand">Laravel</span>
-  <span class="ld-scope is-brand">Browser Lens</span>
+  <span class="ld-scope is-brand">LaraDumps Lens</span>
   <span class="ld-scope">Core PHP</span>
 </div>
 
-Send your first dump, inspect the request inside Browser Lens, and turn on Livewire or Brain tracking in under two minutes.
+Send your first dump, inspect the request inside LaraDumps Lens, and turn on Livewire or Brain tracking in under two minutes.
 
 ## 1. Send your first dump
 
@@ -27,7 +27,7 @@ Open the page in your browser. The app stays running and LaraDumps receives the 
 `ds` stands for **d**ump**s** — one key away from `dd()`. To halt execution like `dd()`, call `dsd($value)` or chain `->die()`.
 :::
 
-## 2. Open Browser Lens
+## 2. Open LaraDumps Lens
 
 In Laravel projects, LaraDumps automatically injects a lightweight pill into local pages whenever `APP_DEBUG=true` on `localhost`, `.test`, or `.local` hosts.
 
@@ -37,7 +37,7 @@ Click the pill — or press `Alt+Shift+L` (`Option+Shift+L` on macOS) — to ope
 - **Queries:** Every SQL statement on that request, duplicate N+1 badges, and one-click `EXPLAIN`.
 - **Dumps:** Every `ds()` payload triggered while building that response.
 
-See [Browser Lens](/debug/lens) for all 18 tabs, keyboard shortcuts, and Artisan commands.
+See [LaraDumps Lens](/debug/lens) for all 18 tabs, keyboard shortcuts, and Artisan commands.
 
 ## 3. Watch Livewire and Brain (optional)
 
@@ -51,7 +51,7 @@ app:
 
 lens:
   observers:
-    livewire: true   # Browser Lens: Livewire & Volt components
+    livewire: true   # LaraDumps Lens: Livewire & Volt components
 ```
 
 - Inspect live component trees and DOM outlines in [Livewire & Volt](/debug/livewire).

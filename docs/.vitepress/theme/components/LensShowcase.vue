@@ -254,7 +254,7 @@ const sPath = 'M550 372 592 329H887L929 372V455H845V413H634V497H887L929 540V710L
 </script>
 
 <template>
-  <div class="lens-shell" role="region" aria-label="LaraDumps Browser Lens Preview">
+  <div class="lens-shell" role="region" aria-label="LaraDumps Lens Preview">
     <header class="lens-bar">
       <button type="button" class="lens-brand" title="LaraDumps Lens" @click="selectTab('home')">
         <svg viewBox="0 0 1024 1024" width="22" height="22" aria-hidden="true">

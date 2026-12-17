@@ -38,7 +38,7 @@ const scenes = {
     file: 'app/Http/Controllers/CheckoutController.php',
     lang: 'PHP',
     explain: 'Home surfaces Needs attention first, request metrics, and latency histograms.',
-    linkLabel: 'Lens Overview',
+    linkLabel: 'LaraDumps Lens overview',
     href: '/debug/lens',
     lines: [
       [{ t: 'public function ', c: 'kw' }, { t: 'store', c: 'fn' }, { t: '(CheckoutRequest $request)', c: '' }],
@@ -173,7 +173,7 @@ const docLinks = [
     description: 'Inspect live dumps, switch theme skins, filter history, and query Lens runs via Artisan commands.',
   },
   {
-    title: 'Browser Lens',
+    title: 'LaraDumps Lens',
     href: '/debug/lens',
     description: 'Built-in Shadow DOM inspector for every HTTP request, N+1 hints, EXPLAIN, and Server-Timing.',
   },
@@ -207,7 +207,7 @@ const docLinks = [
         </h1>
 
         <p class="hero-lead">
-          Replace <code>dd()</code> with <code>ds()</code>. Inspect dumps, SQL queries, Livewire state, Inertia visits, Brain workflows, and Xdebug profiles in the desktop app or straight inside your browser with <strong>Lens</strong>.
+          Replace <code>dd()</code> with <code>ds()</code>. Inspect dumps, SQL queries, Livewire state, Inertia visits, Brain workflows, and Xdebug profiles in the desktop app or straight inside your browser with <strong>LaraDumps Lens</strong>.
         </p>
 
         <div class="hero-actions">

@@ -1,4 +1,4 @@
-# Browser Lens
+# LaraDumps Lens
 
 <div class="ld-scopes">
   <span class="ld-scope is-brand">Laravel</span>

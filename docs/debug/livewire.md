@@ -1,12 +1,12 @@
 # Livewire & Volt
 
 <div class="ld-scopes">
-  <span class="ld-scope is-brand">Browser Lens</span>
+  <span class="ld-scope is-brand">LaraDumps Lens</span>
   <span class="ld-scope">Livewire 3 / 4</span>
   <span class="ld-scope">Volt</span>
 </div>
 
-Inspect every Livewire and Volt component rendered on the current page from the **Livewire** tab inside [Browser Lens](/debug/lens).
+Inspect every Livewire and Volt component rendered on the current page from the **Livewire** tab inside [LaraDumps Lens](/debug/lens).
 
 <LensShowcase tab="livewire" :allow-switch="false" />
 

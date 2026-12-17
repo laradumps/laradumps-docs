@@ -3,10 +3,10 @@
 <div class="ld-scopes">
   <span class="ld-scope is-brand">v5 beta</span>
   <span class="ld-scope">Desktop App</span>
-  <span class="ld-scope">Browser Lens</span>
+  <span class="ld-scope">LaraDumps Lens</span>
 </div>
 
-LaraDumps v5 rebuilds how dumps reach the desktop app, adds **Browser Lens** inside your Laravel pages, and gives the app a new look. It is in public beta: see [Installation](/get-started/installation) to try it, and the [Upgrade Guide](/news-coverage/upgrade-guide) if you come from v4.
+LaraDumps v5 rebuilds how dumps reach the desktop app, adds **LaraDumps Lens** inside your Laravel pages, and gives the app a new look. It is in public beta: see [Installation](/get-started/installation) to try it, and the [Upgrade Guide](/news-coverage/upgrade-guide) if you come from v4.
 
 ## Faster under load
 
@@ -23,7 +23,7 @@ The desktop app keeps up with a burst of dumps instead of falling behind. Measur
 
 Where it comes from: the server moved out of the window into the app's main process, dumps reach the screen once per frame instead of one by one, memory is collected when a burst ends, and the Mac build ships one architecture per download.
 
-## Browser Lens
+## LaraDumps Lens
 
 Lens is a panel inside your Laravel pages. It shows what each request of the page did, without switching windows: dumps, queries, logs, jobs, mail, HTTP client calls, [Brain](/debug/brain) workflows and [Livewire](/debug/livewire) components. It ships with `laradumps/laradumps` and runs locally whenever `APP_DEBUG` is on. Nothing to install in the browser.
 
@@ -38,7 +38,7 @@ Lens is a panel inside your Laravel pages. It shows what each request of the pag
 - **From the terminal:** `lens:requests`, `lens:queries` and `lens:compare` read the same data. `lens:compare` exits with `2` on a regression, so CI can stop on it.
 - **Failing tests:** the queries and dumps of a failing Pest or PHPUnit test, next to the failure.
 
-See [Browser Lens](/debug/lens) for everything it does.
+See [LaraDumps Lens](/debug/lens) for everything it does.
 
 ### Its own tab, or an app
 

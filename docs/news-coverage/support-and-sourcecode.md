@@ -10,7 +10,7 @@ LaraDumps is open source software licensed under MIT. Report bugs, request featu
 | Repository | Scope |
 |---|---|
 | [`laradumps/app`](https://github.com/laradumps/app) | Desktop App (macOS, Linux, Windows), MCP Server, Profiler UI, and Xdebug client |
-| [`laradumps/laradumps`](https://github.com/laradumps/laradumps) | Laravel package, Artisan commands, Blade `@ds`, Observers, and Browser Lens |
+| [`laradumps/laradumps`](https://github.com/laradumps/laradumps) | Laravel package, Artisan commands, Blade `@ds`, Observers, and LaraDumps Lens |
 | [`laradumps/laradumps-core`](https://github.com/laradumps/laradumps-core) | Core framework-agnostic PHP SDK (`ds()`, `dsd()`, timers, JSON, tables) |
 | [`laradumps/laradumps-js`](https://github.com/laradumps/laradumps-js) | JavaScript & TypeScript SDK for Node, Vite, React, and browsers |
 | [`laradumps/laradumps-go`](https://github.com/laradumps/laradumps-go) | Go SDK |

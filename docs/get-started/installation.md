@@ -108,4 +108,4 @@ Keep `laradumps.yaml` in version control if you share settings across the team, 
 
 ## Next step
 
-Send your first dump and open Browser Lens in [Quick Start](/get-started/quick-start).
+Send your first dump and open LaraDumps Lens in [Quick Start](/get-started/quick-start).

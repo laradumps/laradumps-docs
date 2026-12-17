@@ -3,7 +3,7 @@
 <div class="ld-scopes">
   <span class="ld-scope is-brand">Laravel</span>
   <span class="ld-scope is-brand">Desktop App</span>
-  <span class="ld-scope">Browser Lens</span>
+  <span class="ld-scope">LaraDumps Lens</span>
 </div>
 
 These helpers need a Laravel app with the [LaraDumps Laravel package](/get-started/installation) installed.
@@ -72,7 +72,7 @@ Observers dump Laravel events for you. Turn one on with its toggle in your proje
 
 Observer dumps are buffered and sent together at the end of each HTTP request, job, or command (and flush every 100 dumps or 250 ms during busy runs). Your own `ds()` calls are sent right away.
 
-Queries, slow queries, jobs, mail, HTTP client requests, and Brain workflows are also captured automatically in [Browser Lens](/debug/lens) whenever `lens.enabled` is `true` — even if their `app.observers.*` switches are off. Gates, Cache, Artisan commands, Livewire, Eloquent models, Events, Views, Notifications, and Requests live in `lens.observers.*`.
+Queries, slow queries, jobs, mail, HTTP client requests, and Brain workflows are also captured automatically in [LaraDumps Lens](/debug/lens) whenever `lens.enabled` is `true` — even if their `app.observers.*` switches are off. Gates, Cache, Artisan commands, Livewire, Eloquent models, Events, Views, Notifications, and Requests live in `lens.observers.*`.
 
 To see the SQL of one query builder in the app, chain `ds()` on it:
 

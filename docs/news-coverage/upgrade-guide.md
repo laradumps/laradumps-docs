@@ -84,7 +84,7 @@ lens:
 
 ### Queries, jobs, mail, HTTP and Brain observers
 
-[Browser Lens](/debug/lens) now captures queries, slow queries, jobs, mail, HTTP client calls, and Brain workflows automatically per request when `lens.enabled` is `true`. If you also want them streamed to the Desktop App, enable them under `app.observers.*` (`queries`, `jobs`, `mail`, `http`, `brain`) in `laradumps.yaml` or via the app's Observers menu.
+[LaraDumps Lens](/debug/lens) now captures queries, slow queries, jobs, mail, HTTP client calls, and Brain workflows automatically per request when `lens.enabled` is `true`. If you also want them streamed to the Desktop App, enable them under `app.observers.*` (`queries`, `jobs`, `mail`, `http`, `brain`) in `laradumps.yaml` or via the app's Observers menu.
 
 These imperative helpers are removed: `queriesOn()`, `queriesOff()`, `httpOn()`, `httpOff()`. Calling one throws an undefined method error, so remove those calls from application code. `User::query()->ds()` still sends an individual builder's SQL straight to the app.
 

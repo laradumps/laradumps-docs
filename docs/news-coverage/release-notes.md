@@ -3,16 +3,16 @@
 <div class="ld-scopes">
   <span class="ld-scope is-brand">v5</span>
   <span class="ld-scope">Desktop App</span>
-  <span class="ld-scope">Browser Lens</span>
+  <span class="ld-scope">LaraDumps Lens</span>
 </div>
 
 Major highlights across the LaraDumps ecosystem. For full changelogs, check each repository on [GitHub](https://github.com/laradumps).
 
 ## Version 5
 
-A major update across the desktop app, Laravel package, and core PHP SDK, introducing **Browser Lens**, unified JSON ingestion over `/v5/ingest`, and built-in **Brain** and **MCP** workflows. Upgrading from v4? Read the [Upgrade Guide](/news-coverage/upgrade-guide).
+A major update across the desktop app, Laravel package, and core PHP SDK, introducing **LaraDumps Lens**, unified JSON ingestion over `/v5/ingest`, and built-in **Brain** and **MCP** workflows. Upgrading from v4? Read the [Upgrade Guide](/news-coverage/upgrade-guide).
 
-### Browser Lens
+### LaraDumps Lens
 
 An 18-tab in-browser inspector built directly into `laradumps/laradumps` for local Laravel requests (`APP_DEBUG=true`) — zero browser extensions required.
 

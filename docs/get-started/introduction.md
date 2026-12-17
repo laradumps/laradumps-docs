@@ -2,7 +2,7 @@
 
 <div class="ld-scopes">
   <span class="ld-scope is-brand">Desktop App</span>
-  <span class="ld-scope is-brand">Browser Lens</span>
+  <span class="ld-scope is-brand">LaraDumps Lens</span>
   <span class="ld-scope">PHP 8.3+</span>
   <span class="ld-scope">Laravel</span>
 </div>
@@ -18,13 +18,13 @@ Replace `dd()` with `ds()` and keep your page rendering normally.
 | | `dd()` / `var_dump()` | `ds()` |
 |---|---|---|
 | Page response | Stops execution or breaks JSON/HTML | Renders normally |
-| Output location | Mixed into HTML or terminal | Dedicated Desktop App + Browser Lens |
+| Output location | Mixed into HTML or terminal | Dedicated Desktop App + LaraDumps Lens |
 | Loops & requests | Exits on first hit | Captures every iteration |
 | Structure & SQL | Plain dump text | Searchable tree, copy as PHP, `EXPLAIN` |
 
 ## Two ways to inspect
 
-- **[Browser Lens](/debug/lens):** Zero-config drawer inside your local Laravel pages (`Alt+Shift+L`). Shows 18 request tabs including Dumps, Queries with N+1 and `EXPLAIN`, Timeline, Livewire components, Inertia visits, Brain workflows, Auth, Cache, and Artisan commands.
+- **[LaraDumps Lens](/debug/lens):** Zero-config drawer inside your local Laravel pages (`Alt+Shift+L`). Shows 18 request tabs including Dumps, Queries with N+1 and `EXPLAIN`, Timeline, Livewire components, Inertia visits, Brain workflows, Auth, Cache, and Artisan commands.
 - **[The Desktop App](/get-started/the-app):** Receives dumps from Laravel, Core PHP, JavaScript, Go, Docker, WSL, and SSH tunnels. Includes multiple screens, Xdebug step debugging, the `xhprof` flame-graph profiler, and a built-in MCP server for AI coding agents.
 
 ## Community & Credits
