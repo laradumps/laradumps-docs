@@ -20,8 +20,8 @@ The LaraDumps Desktop App runs on port `9191`, organizes dumps across named scre
 - **Observers Menu:** Toggle `queries`, `jobs`, `mail`, `http`, `brain`, `logs`, and `dump` directly per project — changes sync with `laradumps.yaml`.
 - **Tail Log:** Stream any `.log` file directly inside the app without leaving your project.
 
-::: info Desktop App & Browser Lens together
-**Queries**, **Jobs**, **Mail**, **HTTP Client**, and **Brain** are recorded inside [Browser Lens](/debug/lens) automatically, and can also be streamed live into the Desktop App via the Observers menu or `app.observers.*` in `laradumps.yaml`.
+::: info Desktop App & LaraDumps Lens together
+**Queries**, **Jobs**, **Mail**, **HTTP Client**, and **Brain** are recorded inside [LaraDumps Lens](/debug/lens) automatically, and can also be streamed live into the Desktop App via the Observers menu or `app.observers.*` in `laradumps.yaml`.
 :::
 
 ## Settings Reference

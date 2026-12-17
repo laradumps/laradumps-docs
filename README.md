@@ -8,7 +8,7 @@
 <p align="center">
   <a href="https://laradumps.dev/get-started/introduction">Documentation</a> ·
   <a href="https://laradumps.dev/get-started/installation">Download App</a> ·
-  <a href="https://laradumps.dev/debug/lens">Browser Lens</a>
+  <a href="https://laradumps.dev/debug/lens">LaraDumps Lens</a>
 </p>
 
 ## Local Development

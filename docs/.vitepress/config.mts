@@ -68,7 +68,7 @@ export default defineConfig({
 
     nav: [
       { text: 'Docs', link: '/get-started/introduction', activeMatch: '^/(get-started|debug)/' },
-      { text: 'Browser Lens', link: '/debug/lens', activeMatch: '^/debug/lens' },
+      { text: 'LaraDumps Lens', link: '/debug/lens', activeMatch: '^/debug/lens' },
       { text: "What's New", link: '/news-coverage/whats-new', activeMatch: '^/news-coverage/' },
     ],
 
@@ -104,7 +104,7 @@ export default defineConfig({
         items: [
           { text: 'PHP Helpers', link: '/debug/php' },
           { text: 'Laravel & Blade', link: '/debug/laravel' },
-          { text: 'Browser Lens', link: '/debug/lens' },
+          { text: 'LaraDumps Lens', link: '/debug/lens' },
           { text: 'Lens plugins', link: '/debug/lens-plugins' },
           { text: 'Livewire & Volt', link: '/debug/livewire' },
           { text: 'Inertia', link: '/debug/inertia' },

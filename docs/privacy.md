@@ -7,7 +7,7 @@
 
 Last updated: December 2026
 
-This policy covers the LaraDumps Desktop App (including Store distributions) and Browser Lens.
+This policy covers the LaraDumps Desktop App (including Store distributions) and LaraDumps Lens.
 
 ## Summary
 
@@ -25,9 +25,9 @@ LaraDumps receives debug payloads sent by your local applications over `127.0.0.
 - Store builds receive updates through the operating system store; GitHub builds may check GitHub Releases for newer versions.
 - External documentation or GitHub links open in your default browser.
 
-## Browser Lens
+## LaraDumps Lens
 
-Browser Lens executes inside your local Laravel application only when `APP_DEBUG=true` on allowed hosts. It sets two local cookies (`laradumps_lens_page` and `laradumps_lens_browser`), adds a `Server-Timing` header, and stores request traces inside your local `storage/` directory.
+LaraDumps Lens executes inside your local Laravel application only when `APP_DEBUG=true` on allowed hosts. It sets two local cookies (`laradumps_lens_page` and `laradumps_lens_browser`), adds a `Server-Timing` header, and stores request traces inside your local `storage/` directory.
 
 ## Contact
 

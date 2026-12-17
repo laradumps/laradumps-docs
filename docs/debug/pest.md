@@ -3,7 +3,7 @@
 <div class="ld-scopes">
   <span class="ld-scope is-brand">Pest</span>
   <span class="ld-scope">PHPUnit</span>
-  <span class="ld-scope">Browser Lens</span>
+  <span class="ld-scope">LaraDumps Lens</span>
 </div>
 
 LaraDumps adds `ds()` to Pest expectations and test responses.

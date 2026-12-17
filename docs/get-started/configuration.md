@@ -81,7 +81,7 @@ Control what Laravel events are forwarded straight to the Desktop App:
 | `app.observers.logs.*` | enabled | Filter Laravel log levels forwarded to the Desktop App (`info`, `warning`, `error`, `debug`, `critical`, `notice`, `emergency`, `alert`, `vendor`, `deprecated_message`, `boost_info`). |
 | `app.observers.profiler.*` | disabled | Profiler switches and `capture.*` categories. See [Profiler](/debug/profiler#settings). |
 
-## Browser Lens (`lens`)
+## LaraDumps Lens (`lens`)
 
 Lens records **Dumps**, **Queries**, **Logs**, **Jobs**, **Mail**, **Brain**, and **HTTP** automatically when `lens.enabled` is `true`. Enable the remaining observers individually:
 
