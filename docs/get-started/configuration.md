@@ -92,6 +92,7 @@ Lens records **Dumps**, **Queries**, **Logs**, **Jobs**, **Mail**, **Brain**, an
 | `lens.slow_query_ms` | `100` | Threshold in milliseconds for flagging slow queries. |
 | `lens.max_entries` | `50` | Max entries stored per tab per request (up to `1000`). |
 | `lens.max_total_entries` | `300` | Max entries stored across all tabs per request (up to `5000`). |
+| `lens.dev_tab` | `true` | Add a `lens` tab running [`lens:watch`](/debug/lens#watch-it-live) to `php artisan dev` (Laravel 13). Set `false` to leave it out. |
 | `lens.observers.gate` | `false` | Record authorization checks in the **Auth** tab. |
 | `lens.observers.cache` | `false` | Record cache hits, misses, and writes in the **Cache** tab. |
 | `lens.observers.commands` | `false` | Record Artisan commands in the **Artisan** tab. |

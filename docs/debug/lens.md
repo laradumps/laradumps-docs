@@ -223,6 +223,54 @@ php artisan lens:context {id} --item={item}    # the same, with one item first a
 
 With [Laravel Boost](https://github.com/laravel/boost) installed, `php artisan boost:install` adds the `debug-using-lens` skill, which teaches your AI agent to find N+1 queries and regressions with these commands.
 
+### Watch it live
+
+`lens:watch` follows Lens in your terminal as requests come in, next to your server:
+
+```bash
+php artisan lens:watch
+```
+
+It opens a full screen with four tabs:
+
+| Tab | What it shows |
+|---|---|
+| **Requests** | Each request with time, route, status, duration, query count and its alerts |
+| **Queries** | Query shapes of the latest requests added up, the most repeated first, with the file and line that ran them |
+| **Jobs** | Queued jobs with status, duration and the request that queued them |
+| **Dumps** | The `ds()` calls, with the file and line |
+
+The pane under the list shows the selected row in detail. A request is marked when it has an N+1, a failed query, a 5xx status, 50 or more queries, or took 1 s or more. A failed job is marked too.
+
+| Key | Action |
+|---|---|
+| `1` to `4`, `Tab`, `←` `→` | Switch tabs |
+| `↑` `↓` (or `k` `j`), `Page Up`, `Page Down` | Move through the list |
+| `Enter` | On a request, open its queries. `Esc` goes back |
+| `/` | Search the list. `Enter` keeps the search, `Esc` clears it |
+| `p` | Show only the marked rows |
+| `c` | Copy `php artisan lens:context {id}` for the selected row, so an AI agent with a shell can read the full report. It uses the terminal's clipboard (OSC 52), so it also works over SSH |
+| `q`, `Ctrl+C` | Quit |
+
+When the output is not a terminal, `lens:watch` prints one line per request instead, with the `lens:context` line for each one that has an alert. You can also ask for that:
+
+```bash
+php artisan lens:watch --lines         # one line per request
+php artisan lens:watch --once          # print what is new and exit
+php artisan lens:watch --interval=1000 # read every second (default 500 ms)
+```
+
+#### In `php artisan dev`
+
+On Laravel 13, `php artisan dev` gets a `lens` tab that runs `lens:watch` in line mode, so each request shows beside your server, queue and Vite output. The tab is there only when Lens can record (`APP_DEBUG=true` and `lens.enabled` not `false`). To leave it out:
+
+```yaml
+lens:
+  dev_tab: false
+```
+
+`lens:watch` uses [Laravel Prompts](https://laravel.com/docs/prompts), which `laradumps/laradumps` now requires (`^0.3`).
+
 ## Shortcuts
 
 - `Alt+Shift+L` (`Option+Shift+L` on macOS) opens and closes the drawer.

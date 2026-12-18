@@ -63,6 +63,7 @@ Every helper and method, with a link to the page that explains it.
 | `php artisan lens:requests` | List requests captured by LaraDumps Lens | [LaraDumps Lens](/debug/lens) |
 | `php artisan lens:queries` | Inspect SQL shapes and run `EXPLAIN` | [LaraDumps Lens](/debug/lens) |
 | `php artisan lens:compare` | Diff latest run against saved baseline | [LaraDumps Lens](/debug/lens) |
+| `php artisan lens:watch` | Follow requests, queries, jobs and dumps live in the terminal | [LaraDumps Lens](/debug/lens#watch-it-live) |
 
 ## Pest
 

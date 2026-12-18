@@ -36,6 +36,7 @@ Lens is a panel inside your Laravel pages. It shows what each request of the pag
 - **More tabs when you need them:** Auth, Cache, Artisan, Models, Events, Views, Notifications and Request, each behind its own `lens.observers.*` switch.
 - **Baseline and compare:** save a run of a route, change the code, and compare query count, shapes and time. Copy the report as Markdown.
 - **From the terminal:** `lens:requests`, `lens:queries` and `lens:compare` read the same data. `lens:compare` exits with `2` on a regression, so CI can stop on it.
+- **Live in the terminal:** `lens:watch` shows requests, queries, jobs and dumps as they happen, and on Laravel 13 adds a `lens` tab to `php artisan dev`.
 - **Failing tests:** the queries and dumps of a failing Pest or PHPUnit test, next to the failure.
 
 See [LaraDumps Lens](/debug/lens) for everything it does.
