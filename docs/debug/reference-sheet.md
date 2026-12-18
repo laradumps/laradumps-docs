@@ -16,6 +16,7 @@ Every helper and method, with a link to the page that explains it.
 | `ds($a, $b)` | Dump one or more values | [Dump](/debug/php#dump) |
 | `ds($a)->die()` | Dump and stop execution | [Dump and die](/debug/php#dump-and-die) |
 | `dsd($a)` | Alias for dump and die | [Dump and die](/debug/php#dump-and-die) |
+| `ds()->pause()` | Wait until you press Continue in the app | [Pause](/debug/php#pause) |
 | `dsq($a)` | Dump without bringing the app forward | [Quiet dump](/debug/php#quiet-dump) |
 | `->label('Name')` | Name the dump | [Label](/debug/php#label) |
 | `->toScreen('name')` | Send to a screen | [Screens](/debug/php#screens) |

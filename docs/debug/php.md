@@ -31,6 +31,20 @@ ds($order)->die();
 dsd($order);
 ```
 
+## Pause
+
+`ds()->pause()` stops the code at that line until you press **Continue** on the card in the app. Dumps sent before it show while the code waits, so you can look at the state, then go on.
+
+```php
+ds($cart);
+ds()->pause();      // waits up to 5 minutes
+ds()->pause(60);    // waits up to 60 seconds
+```
+
+The code also goes on when the timeout passes (1 hour at most) or when the app is closed or stops answering, so a forgotten pause never holds a request. It never pauses in tests, and only the app on your machine can pause: dumps sent to LaraDumps Cloud do not.
+
+A web request that waits counts against your server's timeouts (PHP-FPM, Nginx, a queue worker's `--timeout`), so keep pauses for local debugging.
+
 ## Quiet dump
 
 By default the app stays where it is when a dump arrives. If you set `ui.raise_app: true` (see [App behavior](/get-started/configuration#app-behavior)), the app comes to the front on every dump, and `dsq()` dumps without bringing it forward.
