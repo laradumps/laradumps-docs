@@ -41,7 +41,7 @@ ds()->pause();      // waits up to 5 minutes
 ds()->pause(60);    // waits up to 60 seconds
 ```
 
-The code also goes on when the timeout passes (1 hour at most) or when the app is closed or stops answering, so a forgotten pause never holds a request. It never pauses in tests, and only the app on your machine can pause: dumps sent to LaraDumps Cloud do not.
+The code also goes on when the timeout passes (1 hour at most) or when the app is closed or stops answering, so a forgotten pause never holds a request. It never pauses in tests, and only the app on your machine can pause.
 
 A web request that waits counts against your server's timeouts (PHP-FPM, Nginx, a queue worker's `--timeout`), so keep pauses for local debugging.
 
