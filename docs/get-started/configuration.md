@@ -111,7 +111,7 @@ In a linked git worktree (one made with `git worktree add`), LaraDumps turns its
 
 - the automatic observers (queries, logs, jobs and the rest) do not run;
 - [Lens](/debug/lens) records nothing, and `php artisan dev` gets no `lens` tab;
-- `lens:requests`, `lens:queries`, `lens:compare` and `lens:context` say that LaraDumps is off and exit with `1`;
+- `lens:requests`, `lens:queries`, `lens:compare`, `lens:context` and `lens:watch` say that LaraDumps is off and exit with `1`;
 - explicit `ds()` calls still reach the desktop app.
 
 The main checkout is not affected. `php artisan ds:check` shows a **Git worktree** line when the app runs in one.
