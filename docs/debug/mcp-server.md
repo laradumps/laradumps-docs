@@ -66,6 +66,8 @@ Tools that take a `limit` return the latest items, up to that number.
 | `summarize_logs` | The last 50 logs. |
 | `get_project_info` | Current project information. |
 | `analyze_profiler` | Slowest profiler entries. Filter with `route`, `min_total_ms` and `limit`. |
+| `lens_requests` | Requests, jobs, commands and tests [Lens](/debug/lens) recorded, newest first: status, ms, queries, N+1 and issues. Filter with `issues`, `route`, `kind` and `limit`. |
+| `lens_request` | One Lens request by `id` (or `latest`): errors, failed queries, queries grouped by shape with N+1, duplicate and slow flags, HTTP calls, jobs, mail, logs, dumps and timeline. |
 | `toggle_env` | `enable`, `disable` or `toggle` a watcher (`logs`, `profiler`). |
 | `clear_dumps`, `clear_logs` | Clear captured data. |
 | `confetti` | Fire a confetti animation in the app. |
@@ -74,7 +76,13 @@ Tools that take a `limit` return the latest items, up to that number.
 
 - `analyze_last_exception`: sends the latest `error`, `critical`, `emergency` or `alert` log to the AI and asks for a fix.
 
-For queries, use Lens from the terminal: `php artisan lens:requests --issues` and `php artisan lens:queries {id}`. See [Lens](/debug/lens#from-the-terminal).
+## Lens
+
+The `lens_requests` and `lens_request` tools read what [Lens](/debug/lens) recorded in the project selected in the app. The app reads Lens files from `storage/framework/laradumps/lens` in the project folder, so it works with Docker and Sail too, as long as that folder is on your machine.
+
+- Lens records while `APP_DEBUG=true` and keeps each page 10 minutes after its last request.
+- Values under keys like `password`, `token`, `secret`, `cookie` and `authorization` are redacted, the same as `php artisan lens:context`.
+- Each request is capped at 16,000 characters. For everything, run `php artisan lens:context {id}`.
 
 ## Example requests
 
@@ -82,6 +90,7 @@ For queries, use Lens from the terminal: `php artisan lens:requests --issues` an
 |---|---|
 | "What caused the last error?" | `get_logs`, `analyze_last_exception` |
 | "Which routes are slow?" | `analyze_profiler` |
+| "Is there an N+1 on the orders page?" | `lens_requests`, `lens_request` |
 | "Stop watching logs." | `toggle_env` |
 
 ## Troubleshooting
