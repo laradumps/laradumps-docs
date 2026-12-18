@@ -43,7 +43,8 @@ Lens is on when all of these are true:
 
 - `APP_DEBUG=true`;
 - the request comes from a browser, not from the console or a test;
-- the response is an HTML page with a `</body>` tag.
+- the response is an HTML page with a `</body>` tag;
+- the app is not running in a linked git worktree (see [Git worktrees](/get-started/configuration#git-worktrees)).
 
 Lens answers only pages opened on `localhost`, `127.0.0.1`, `*.test` or `*.localhost`, only when `APP_URL` is one of those hosts too, and never requests that came through a proxy (`X-Forwarded-*` headers). Checking `APP_URL` keeps a public site that left `APP_DEBUG` on from opening Lens to anyone who sends `Host: localhost`. To use it on another host name, list it under `lens.hosts`:
 
@@ -262,7 +263,7 @@ php artisan lens:watch --interval=1000 # read every second (default 500 ms)
 
 #### In `php artisan dev`
 
-On Laravel 13, `php artisan dev` gets a `lens` tab that runs `lens:watch` in line mode, so each request shows beside your server, queue and Vite output. The tab is there only when Lens can record (`APP_DEBUG=true` and `lens.enabled` not `false`). To leave it out:
+On Laravel 13, `php artisan dev` gets a `lens` tab that runs `lens:watch` in line mode, so each request shows beside your server, queue and Vite output. The tab is there only when Lens can record (`APP_DEBUG=true`, `lens.enabled` not `false`, and not in a [git worktree](/get-started/configuration#git-worktrees)). To leave it out:
 
 ```yaml
 lens:
