@@ -105,6 +105,25 @@ Lens records **Dumps**, **Queries**, **Logs**, **Jobs**, **Mail**, **Brain**, an
 | `lens.observers.notifications` | `false` | Record dispatched notifications in the **Notifications** tab. |
 | `lens.observers.request` | `false` | Record full request headers, payload, and session in the **Request** tab. |
 
+## Git worktrees
+
+In a linked git worktree (one made with `git worktree add`), LaraDumps turns itself off, so several worktrees running side by side do not each record Lens pages and run every observer:
+
+- the automatic observers (queries, logs, jobs and the rest) do not run;
+- [Lens](/debug/lens) records nothing, and `php artisan dev` gets no `lens` tab;
+- `lens:requests`, `lens:queries`, `lens:compare` and `lens:context` say that LaraDumps is off and exit with `1`;
+- explicit `ds()` calls still reach the desktop app.
+
+The main checkout is not affected. `php artisan ds:check` shows a **Git worktree** line when the app runs in one.
+
+To turn LaraDumps on in one worktree, set this in that worktree's `.env`:
+
+```dotenv
+LARADUMPS_WORKTREE=true
+```
+
+The `debug-using-lens` skill for AI agents tells them to leave it off and to ask you instead.
+
 ## Migrating from Format 1 or 2
 
 Upgrade legacy config files automatically:

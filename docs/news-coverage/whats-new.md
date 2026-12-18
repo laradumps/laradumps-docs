@@ -37,6 +37,7 @@ Lens is a panel inside your Laravel pages. It shows what each request of the pag
 - **Baseline and compare:** save a run of a route, change the code, and compare query count, shapes and time. Copy the report as Markdown.
 - **From the terminal:** `lens:requests`, `lens:queries` and `lens:compare` read the same data. `lens:compare` exits with `2` on a regression, so CI can stop on it.
 - **Live in the terminal:** `lens:watch` shows requests, queries, jobs and dumps as they happen, and on Laravel 13 adds a `lens` tab to `php artisan dev`.
+- **Quiet in git worktrees:** in a worktree made with `git worktree add`, Lens and the automatic observers stay off and only `ds()` calls are sent, so parallel worktrees don't pile up work. `LARADUMPS_WORKTREE=true` in its `.env` turns them back on. See [Git worktrees](/get-started/configuration#git-worktrees).
 - **Failing tests:** the queries and dumps of a failing Pest or PHPUnit test, next to the failure.
 
 See [LaraDumps Lens](/debug/lens) for everything it does.
