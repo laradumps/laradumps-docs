@@ -50,7 +50,9 @@ In Chrome, Edge, Brave or Arc, install that tab as an app (PWA) from the address
 
 ## A new look
 
-The desktop app follows your system: native-looking toolbars on macOS and Windows 11, light, dark and Dim themes, and empty screens that show the line of code that fills them.
+The desktop app follows your system: native-looking toolbars on macOS and Windows 11, and empty screens that show the line of code that fills them. The new **LaraDumps** theme is the default, with **LaraDumps Light** as its pair; **System** switches between them with macOS or Windows. Dumps show their content first, with the file, the repeat count and the time in a quiet footer, and the actions on hover.
+
+Pick the interface font in **Settings → Appearance**: Geist (default), Inter, Plus Jakarta Sans or System. The code font follows it.
 
 ### Icons
 
@@ -64,6 +66,13 @@ LaraDumps has a new icon, and you can pick the one the app shows in the Dock or 
 </div>
 
 Lens uses the Console mark, adapted to light and dark pages, in its pill, its tab and its app icon. Tabs in Lens show icons by default; hover a tab to pin it.
+
+## In the desktop app
+
+- **Pause from code:** `ds()->pause()` stops PHP at that line until you press **Continue** in the app. The card counts down to the timeout. See [Pause](/debug/php#pause).
+- **Repeats:** the same dump or log sent again groups into one row with a `×N` count (`ui.group_repeats`).
+- **Linux packages:** `.deb` and `.rpm` next to the AppImage. See [Installation](/get-started/installation).
+- **MCP and Lens:** `lens_requests` and `lens_request` let your AI assistant read the Lens requests of your app. See [MCP Server](/debug/mcp-server).
 
 ## Under the hood
 

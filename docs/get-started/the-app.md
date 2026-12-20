@@ -17,6 +17,8 @@ The LaraDumps Desktop App runs on port `9191`, organizes dumps across named scre
 - **Search & Global Search:** Filter visible dumps on the current screen or press `Ctrl+Shift+F` / `Cmd+Shift+F` to search across all projects and screens.
 - **Saved Dumps:** Pin important payloads so they survive `Clear` operations.
 - **Pause:** Freeze incoming payloads while inspecting a complex trace.
+- **Repeats:** The same dump or log sent again groups into one row with a `×N` count. `ui.group_repeats: false` in `laradumps.yaml` turns it off.
+- **Pause from code:** `ds()->pause()` shows a card with a countdown and a **Continue** button. See [Pause](/debug/php#pause).
 - **Observers Menu:** Toggle `queries`, `jobs`, `mail`, `http`, `brain`, `logs`, and `dump` directly per project — changes sync with `laradumps.yaml`.
 - **Tail Log:** Stream any `.log` file directly inside the app without leaving your project.
 
@@ -26,12 +28,15 @@ The LaraDumps Desktop App runs on port `9191`, organizes dumps across named scre
 
 ## Settings Reference
 
-Open **Settings** from the top-right gear icon:
+Open **Settings** with `Cmd+,` on macOS or `Ctrl+,` on Windows and Linux:
 
 | Section | What it configures |
 |---|---|
-| **Layout** | Theme, font size, dump order (newest first/last), reverse scroll, collapse state, and `Open in editor` IDE target (`vscode`, `phpstorm`, `cursor`, `zed`, etc.). |
-| **Limited Dumps** | Retention caps per screen so long sessions stay fast. |
+| **Appearance** | Interface font (Geist by default, Inter, Plus Jakarta Sans or System; the code font follows it), font size, app icon, window opacity. |
+| **Themes** | LaraDumps by default, LaraDumps Light, System (follows macOS or Windows) and more. |
+| **App** | Language, launch at login and menu bar mode. |
+| **Capture & retention** | Dump order (newest first/last), scroll direction, how many dumps each view keeps, memory guard and Tail Log size. |
 | **Shortcuts** | Global and local keybindings for clearing screens, toggling focus, or opening search. |
 | **Servers** | Local listening port (`9191`), optional token, and SSH tunnel connections ([SSH Tunneling](/get-started/ssh)). |
-| **Integrations** | Built-in [MCP Server](/debug/mcp-server) (`127.0.0.1:3002/mcp`) for AI coding assistants. |
+| **Integrations** | `Open in editor` IDE target (`vscode`, `phpstorm`, `cursor`, `zed`, etc.). |
+| **MCP Server** | Built-in [MCP Server](/debug/mcp-server) (`127.0.0.1:3002/mcp`) for AI coding assistants. |

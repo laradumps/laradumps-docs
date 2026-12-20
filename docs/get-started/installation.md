@@ -34,6 +34,15 @@ chmod +x LaraDumps-*.AppImage
 ./LaraDumps-*.AppImage
 ```
 
+`.deb` and `.rpm` packages are on the same page:
+
+```bash
+sudo apt install ./laradumps_*_amd64.deb
+sudo dnf install ./laradumps-*.x86_64.rpm
+```
+
+Only the AppImage updates itself. With a `.deb` or `.rpm`, the app opens the releases page when a new version is out.
+
 == Windows
 Download and run `LaraDumps-Setup-*.exe`. If SmartScreen stops it, choose **More info** → **Run anyway**.
 :::
