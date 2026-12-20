@@ -88,6 +88,15 @@ export default defineConfig({
 
     sidebar: [
       {
+        text: 'Project',
+        items: [
+          { text: "What's New in v5", link: '/news-coverage/whats-new' },
+          { text: 'Release Notes', link: '/news-coverage/release-notes' },
+          { text: 'Upgrade Guide', link: '/news-coverage/upgrade-guide' },
+          { text: 'Support & Source Code', link: '/news-coverage/support-and-sourcecode' },
+        ],
+      },
+      {
         text: 'Getting Started',
         items: [
           { text: 'Introduction', link: '/get-started/introduction' },
@@ -116,15 +125,6 @@ export default defineConfig({
           { text: 'MCP Server', link: '/debug/mcp-server' },
           { text: 'JS & Go SDKs', link: '/debug/js-and-go' },
           { text: 'Cheat Sheet', link: '/debug/reference-sheet' },
-        ],
-      },
-      {
-        text: 'Project',
-        items: [
-          { text: "What's New in v5", link: '/news-coverage/whats-new' },
-          { text: 'Release Notes', link: '/news-coverage/release-notes' },
-          { text: 'Upgrade Guide', link: '/news-coverage/upgrade-guide' },
-          { text: 'Support & Source Code', link: '/news-coverage/support-and-sourcecode' },
         ],
       },
     ],
