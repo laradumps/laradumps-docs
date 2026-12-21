@@ -8,6 +8,7 @@ import Contributors from './components/Contributors.vue'
 import DumpPreview from './components/DumpPreview.vue'
 import HomeLanding from './components/HomeLanding.vue'
 import LensShowcase from './components/LensShowcase.vue'
+import RuntimeOutput from './components/RuntimeOutput.vue'
 import 'floating-vue/dist/style.css'
 import './custom.pcss'
 
@@ -39,5 +40,6 @@ export default {
     app.component('DumpPreview', DumpPreview)
     app.component('HomeLanding', HomeLanding)
     app.component('LensShowcase', LensShowcase)
+    app.component('RuntimeOutput', RuntimeOutput)
   },
 }

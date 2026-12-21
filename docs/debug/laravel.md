@@ -21,24 +21,17 @@ ds()->routes('horizon', 'telescope');
 
 Show a model's attributes and relationships. You can pass several models.
 
-```php
-ds()->model(User::first());
-```
+<<< @/../runtime/examples/laravel/model.php
+
+<RuntimeOutput name="laravel-model" />
 
 ## Macros and Blade
 
 Chain `ds()` on strings, collections and query builders. Each returns the original value, so the chain keeps working.
 
-```php
-Str::of('Hello')->append(' World')->ds();
+<<< @/../runtime/examples/laravel/macros.php
 
-collect(['hello', 'world'])
-    ->ds('original input')
-    ->map(fn ($string) => ucfirst($string))
-    ->ds('capitalized');
-
-User::query()->where('name', 'Luan')->ds()->get();
-```
+<RuntimeOutput name="laravel-macros" />
 
 In Blade, use the `@ds()` directive:
 
@@ -50,11 +43,9 @@ In Blade, use the `@ds()` directive:
 
 `table()` takes a model or any iterable, and an optional name. The app adds a search bar. `markdown()` renders Markdown as HTML.
 
-```php
-ds()->table(User::all(['id', 'name', 'email']), 'my users');
+<<< @/../runtime/examples/laravel/table-markdown.php
 
-ds()->markdown('# hello world!');
-```
+<RuntimeOutput name="laravel-table-markdown" />
 
 ## Observers
 
@@ -76,9 +67,9 @@ Queries, slow queries, jobs, mail, HTTP client requests, and Brain workflows are
 
 To see the SQL of one query builder in the app, chain `ds()` on it:
 
-```php
-User::query()->where('id', 20)->ds()->get();
-```
+<<< @/../runtime/examples/laravel/query.php
+
+<RuntimeOutput name="laravel-query" />
 
 To hide queries from Lens, publish the config file and add patterns.
 
@@ -146,7 +137,7 @@ Every mail your app sends shows in the **Mail** tab of [Lens](/debug/lens).
 Dump [Laravel Context](https://laravel.com/docs/context), or only the keys you pass.
 
 ```php
-Context::set('key', 'value');
+Context::add('key', 'value');
 
 ds()->withContext();
 ds()->withContext('key');

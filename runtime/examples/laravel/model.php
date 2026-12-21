@@ -1,0 +1,1 @@
+ds()->model(User::first());

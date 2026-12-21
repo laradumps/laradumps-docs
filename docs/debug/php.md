@@ -12,15 +12,9 @@ These tools are framework agnostic and work in any PHP project. For framework-sp
 
 Pass one or more values to `ds()`. Execution continues.
 
-```php
-$name    = 'Taylor';
-$country = ['code' => 'US', 'name' => 'United States'];
+<<< @/../runtime/examples/dump.php
 
-ds($name);
-ds($name, $country);
-```
-
-<DumpPreview code="ds($name, $country);" file="routes/web.php:5" type="dump" :output="'(string) Taylor\n\narray:2 [\n  &quot;code&quot; => &quot;US&quot;\n  &quot;name&quot; => &quot;United States&quot;\n]'" />
+<RuntimeOutput name="dump" />
 
 ## Dump and die
 
@@ -65,10 +59,9 @@ foreach ($products as $product) {
 
 `label()` names a dump so you can find it among similar ones.
 
-```php
-ds($creator)->label('Creator of LaraDumps');
-ds($other)->label('Creator of Laravel');
-```
+<<< @/../runtime/examples/label.php
+
+<RuntimeOutput name="label" />
 
 Chained modifiers travel with the dump: `ds($user)->label('User')->danger()->toScreen('auth')` sends one dump. Calling a modifier on a dump you kept in a variable updates the dump already in the app:
 
@@ -119,10 +112,9 @@ Mark a dump with a color. Each color has an alias.
 | `warning()` | `orange()` | Orange |
 | `dark()` | `black()` | Black |
 
-```php
-ds('Payment received')->success();
-ds('Payment failed')->danger();
-```
+<<< @/../runtime/examples/color.php
+
+<RuntimeOutput name="color" />
 
 When `ui.color_in_screen` is `true` in `laradumps.yaml`, `info()`, `success()`, `danger()` and `warning()` send the dump to a screen of the same name instead.
 
@@ -130,57 +122,39 @@ When `ui.color_in_screen` is `true` in `laradumps.yaml`, `info()`, `success()`, 
 
 Wrap code in `time()` and `stopTime()`. Use the same reference string in both.
 
-```php
-ds()->time('import');
+<<< @/../runtime/examples/time.php
 
-foreach ($rows as $row) {
-    // ...
-}
-
-ds()->stopTime('import');
-```
+<RuntimeOutput name="time" />
 
 ## Table
 
 `table()` shows data in a table with a search bar. It takes an iterable or object, and an optional name.
 
-```php
-$users = [
-    ['id' => 1, 'name' => 'David', 'email' => 'david@example.com'],
-    ['id' => 2, 'name' => 'Julia', 'email' => 'julia@example.com'],
-];
+<<< @/../runtime/examples/table.php
 
-ds()->table($users, 'users');
-```
+<RuntimeOutput name="table" />
 
 ## JSON
 
 `isJson()` validates a string and shows it as formatted JSON. Use it for API and front-end payloads.
 
-```php
-ds($response->body())->isJson();  // valid: formatted
-ds('{"name: Luan}')->isJson();    // invalid: reported as invalid
-```
+<<< @/../runtime/examples/json.php
+
+<RuntimeOutput name="json" />
 
 ## Contains
 
 `contains()` checks whether a string appears in the dump. Use it on long strings. The result shows under the dump: a green dot when the text is found, a red one when it is not.
 
-```php
-$html = '<select><option>Choice 1</option><option>Choice 3</option></select>';
+<<< @/../runtime/examples/contains.php
 
-ds($html)->contains('Choice 3')->label('Should contain');
-ds($html)->contains('Choice 29')->label('Should not contain');
-```
+<RuntimeOutput name="contains" />
 
 Both options default to `false`:
 
-```php
-$json = '{"name":"Mariana","country":"Brazil"}';
+<<< @/../runtime/examples/contains-options.php
 
-ds($json)->contains('brazil', caseSensitive: true); // no match
-ds($json)->contains('Maria', wholeWord: true);      // no match
-```
+<RuntimeOutput name="contains-options" />
 
 ## PHPInfo
 
@@ -194,18 +168,9 @@ ds()->phpinfo();
 
 `benchmark()` runs closures and dumps the start time, end time, total time and result of each. The fastest closure is flagged. Pass closures as arguments or as an array.
 
-```php
-ds()->benchmark(
-    function () {
-        sleep(2);
-        return 'First';
-    },
-    function () {
-        sleep(1);
-        return 'Second';
-    }
-);
-```
+<<< @/../runtime/examples/benchmark.php
+
+<RuntimeOutput name="benchmark" />
 
 Use array keys as labels:
 
