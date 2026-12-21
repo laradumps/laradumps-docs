@@ -75,11 +75,11 @@ $dump->danger();
 
 `toScreen()` and its alias `s()` send a dump to a named screen. Screens group related dumps.
 
-```php
-ds('Default screen');
-ds('Checkout')->toScreen('checkout');
-ds('Checkout')->s('checkout');
-```
+<<< @/../runtime/examples/screens.php
+
+The `checkout` screen, with the last two dumps:
+
+<RuntimeOutput name="screens" />
 
 Each dump type has a default screen (logs go to Logs, jobs to Jobs). Call `toScreen()` only to pick another one.
 

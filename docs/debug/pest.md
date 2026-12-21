@@ -33,26 +33,17 @@ A failed test shows its message and the line that failed. Passing tests are not 
 
 Chain `ds()` in an expectation to dump its value. The dump is labeled `Pest Expectation`.
 
-```php{3}
-test('calculates the total', function () {
-    expect(Order::total($items))
-        ->ds()
-        ->toBe(150);
-});
-```
+<<< @/../runtime/examples/pest/expectation.php{3}
+
+<RuntimeOutput name="pest-expectation" />
 
 ## Test responses
 
 Chain `ds()` on a test response to dump its status, headers, data and exceptions. The dump is labeled `Test Response`.
 
-```php{4}
-test('shows the order', function () {
-    livewire(ShowOrder::class)
-        ->call('refresh')
-        ->ds()
-        ->assertSeeInOrder(['Order #1', 'Paid']);
-});
-```
+<<< @/../runtime/examples/pest/response.php{4}
+
+<RuntimeOutput name="pest-response" />
 
 ## Architecture test
 

@@ -99,10 +99,9 @@ return [
 
 With `app.observers.logs` on (the default), `Log` entries appear in the app, with the request, the executed queries and, for exceptions, a code snippet. [Laravel Context](https://laravel.com/docs/context) is included.
 
-```php
-Log::info('Order shipped', ['order_id' => 42]);
-Log::error('Payment failed', ['order_id' => 42]);
-```
+<<< @/../runtime/examples/laravel/logs.php
+
+<RuntimeOutput name="laravel-logs" />
 
 Choose which levels to receive under `app.observers.logs` in `laradumps.yaml`. All are `true` except `alert`.
 
@@ -134,16 +133,16 @@ Every mail your app sends shows in the **Mail** tab of [Lens](/debug/lens).
 
 ## Context
 
-Dump [Laravel Context](https://laravel.com/docs/context), or only the keys you pass.
+Add [Laravel Context](https://laravel.com/docs/context) to a dump, or only the keys you pass.
 
 ```php
 Context::add('key', 'value');
 
-ds()->withContext();
-ds()->withContext('key');
+ds($order)->withContext();
+ds($order)->withContext('key');
 ```
 
-The app shows it when **Show context** is on in its settings. To attach context to every dump, set `extra.context: true` in `laradumps.yaml`.
+To attach context to every dump, set `extra.context: true` in `laradumps.yaml`.
 
 ## Next step
 
