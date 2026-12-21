@@ -135,12 +135,9 @@ Every mail your app sends shows in the **Mail** tab of [Lens](/debug/lens).
 
 Add [Laravel Context](https://laravel.com/docs/context) to a dump, or only the keys you pass.
 
-```php
-Context::add('key', 'value');
+<<< @/../runtime/examples/laravel/context.php
 
-ds($order)->withContext();
-ds($order)->withContext('key');
-```
+<RuntimeOutput name="laravel-context" />
 
 To attach context to every dump, set `extra.context: true` in `laradumps.yaml`.
 
