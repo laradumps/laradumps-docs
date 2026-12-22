@@ -46,7 +46,7 @@ Lens is on when all of these are true:
 - the response is an HTML page with a `</body>` tag;
 - the app is not running in a linked git worktree (see [Git worktrees](/get-started/configuration#git-worktrees)).
 
-Lens answers only pages opened on `localhost`, `127.0.0.1`, `*.test` or `*.localhost`, only when `APP_URL` is one of those hosts too, and never requests that came through a proxy (`X-Forwarded-*` headers). Checking `APP_URL` keeps a public site that left `APP_DEBUG` on from opening Lens to anyone who sends `Host: localhost`. To use it on another host name, list it under `lens.hosts`:
+Lens answers only pages opened on `localhost`, `127.0.0.1`, `*.test` or `*.localhost`, only when `APP_URL` is one of those hosts too, and never requests that came through a proxy (`X-Forwarded-*` headers). Checking `APP_URL` keeps a public site that left `APP_DEBUG` on from opening Lens to anyone who sends `Host: localhost`. The request must also come from this machine or a private network, such as Docker. To use it on another host name, list it under `lens.hosts`:
 
 ```yaml
 lens:
