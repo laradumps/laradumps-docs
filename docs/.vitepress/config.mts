@@ -100,7 +100,7 @@ export default defineConfig({
       copyright: 'MIT licensed. Free and open source.',
     },
     editLink: {
-      pattern: 'https://github.com/laradumps/laradumps-docs/edit/2x/docs/:path',
+      pattern: 'https://github.com/laradumps/laradumps-docs/edit/4.x-old/docs/:path',
       text: 'Edit this page on GitHub'
     }
   },
