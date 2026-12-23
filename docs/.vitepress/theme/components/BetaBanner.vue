@@ -4,8 +4,6 @@ const props = defineProps({
   text: { type: String, required: true },
   linkText: { type: String, required: true },
   href: { type: String, required: true },
-  surveyText: { type: String, default: '' },
-  surveyHref: { type: String, default: '' },
 })
 
 function dismiss() {
@@ -21,7 +19,6 @@ function dismiss() {
     <span class="ld-beta-banner-tag">Beta</span>
     <span class="ld-beta-banner-text">{{ text }}</span>
     <a class="ld-beta-banner-link" :href="href">{{ linkText }} &rarr;</a>
-    <a v-if="surveyHref" class="ld-beta-banner-link" :href="surveyHref" target="_blank" rel="noopener">{{ surveyText }} &rarr;</a>
     <button type="button" class="ld-beta-banner-close" aria-label="Dismiss" @click="dismiss">&times;</button>
   </div>
 </template>
