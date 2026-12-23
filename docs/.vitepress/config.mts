@@ -5,7 +5,7 @@ const title = 'LaraDumps'
 const description =
   'A desktop debugger and in-browser Lens panel for PHP and Laravel. Inspect dumps, SQL queries, Livewire components, Brain workflows, logs, Xdebug, and profiles without stopping your app.'
 const url = 'https://laradumps.dev'
-const ogImage = `${url}/web_icon.png`
+const ogImage = `${url}/og-image.png`
 
 export default defineConfig({
   title,
@@ -49,7 +49,7 @@ export default defineConfig({
     ['meta', { property: 'og:description', content: description }],
     ['meta', { property: 'og:url', content: url }],
     ['meta', { property: 'og:image', content: ogImage }],
-    ['meta', { name: 'twitter:card', content: 'summary' }],
+    ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
     ['meta', { name: 'twitter:title', content: title }],
     ['meta', { name: 'twitter:description', content: description }],
     ['meta', { name: 'twitter:image', content: ogImage }],
