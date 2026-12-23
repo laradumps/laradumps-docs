@@ -29,6 +29,4 @@ Replace `dd()` with `ds()` and keep your page rendering normally.
 
 ## Community & Credits
 
-- Article: [Free open-source debugging tool — Amit Merchant](https://www.amitmerchant.com/free-open-source-alternative-spatie-ray/)
-
 LaraDumps is open source and inspired by [Spatie Ray](https://github.com/spatie/ray). Created by [Luan Freitas](https://github.com/luanfreitasdev), logo by [Vitor S. Rodrigues](https://github.com/vs0uz4).

@@ -77,7 +77,7 @@ export default defineConfig({
     ],
 
     editLink: {
-      pattern: 'https://github.com/laradumps/laradumps-docs/edit/main/docs/:path',
+      pattern: 'https://github.com/laradumps/laradumps-docs/edit/5.x/docs/:path',
       text: 'Edit this page on GitHub',
     },
 

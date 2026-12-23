@@ -65,7 +65,7 @@ composer require acme/lens-environment --dev
 php artisan lens:install --plugins=brain,livewire,environment
 ```
 
-Start your own from the [lens-plugin-template](https://github.com/laradumps/lens-plugin-template) repository, or read [Write a plugin](#write-a-plugin) below.
+To start your own, read [Write a plugin](#write-a-plugin) below.
 
 ## Turn plugins on and off
 

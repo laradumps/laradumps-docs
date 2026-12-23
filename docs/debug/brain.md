@@ -6,7 +6,7 @@
   <span class="ld-scope">Desktop App</span>
 </div>
 
-LaraDumps traces [Brain](https://github.com/devmaker/brain) Workflows and standalone Actions automatically so you can inspect every step, payload, metadata entry, and status transition without cluttering logs.
+LaraDumps traces [Brain](https://github.com/r2luna/brain) Workflows and standalone Actions automatically so you can inspect every step, payload, metadata entry, and status transition without cluttering logs.
 
 <LensShowcase tab="brain" :allow-switch="false" />
 
