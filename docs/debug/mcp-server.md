@@ -7,11 +7,9 @@
 
 The desktop app has a built-in [MCP](https://modelcontextprotocol.io) server. AI clients such as Claude Code, Cursor and OpenCode use it to read your dumps and logs.
 
-## Enable the server
+## The server is on by default
 
-1. Open **Settings → MCP Server**.
-2. Turn on **Native (Streamable HTTP)**.
-3. Note the port (default `3002`).
+Since `5.0.0-beta.24` the server is on, at port `3002`, for programs on this machine only. The update turns it on once, also for who had it off. To turn it off for good, or to change the port, open **Settings → MCP Server**.
 
 **Limit Payload objects** sets how many of the latest items each tool returns. The default is `10`.
 
@@ -67,10 +65,15 @@ Tools that take a `limit` return the latest items, up to that number.
 | `get_project_info` | Current project information. |
 | `analyze_profiler` | Slowest profiler entries. Filter with `route`, `min_total_ms` and `limit`. |
 | `lens_requests` | Requests, jobs, commands and tests [Lens](/debug/lens) recorded, newest first: status, ms, queries, N+1 and issues. Filter with `issues`, `route`, `kind` and `limit`. |
-| `lens_request` | One Lens request by `id` (or `latest`): errors, failed queries, queries grouped by shape with N+1, duplicate and slow flags, HTTP calls, jobs, mail, logs, dumps and timeline. |
+| `lens_request` | One Lens request by `id` (or `latest`): errors, failed queries, queries grouped by shape with N+1, duplicate and slow flags, HTTP calls, jobs, mail, logs, dumps, timeline and, when the profiler ran, where the time went. |
 | `toggle_env` | `enable`, `disable` or `toggle` a watcher (`logs`, `profiler`). |
 | `clear_dumps`, `clear_logs` | Clear captured data. |
-| `confetti` | Fire a confetti animation in the app. |
+
+Every answer hides values under keys like `password`, `token`, `secret`, `cookie` and `authorization`, the same as `php artisan lens:context`.
+
+## Laravel Boost
+
+If your app uses [Laravel Boost](https://laravel.com/docs/boost), run `php artisan boost:install` and pick `laradumps/laradumps`. Your agent gets a short guideline: read what LaraDumps recorded before log files.
 
 ## Prompts
 
@@ -81,7 +84,6 @@ Tools that take a `limit` return the latest items, up to that number.
 The `lens_requests` and `lens_request` tools read what [Lens](/debug/lens) recorded in the project selected in the app. The app reads Lens files from `storage/framework/laradumps/lens` in the project folder, so it works with Docker and Sail too, as long as that folder is on your machine.
 
 - Lens records while `APP_DEBUG=true` and keeps each page 10 minutes after its last request.
-- Values under keys like `password`, `token`, `secret`, `cookie` and `authorization` are redacted, the same as `php artisan lens:context`.
 - Each request is capped at 16,000 characters. For everything, run `php artisan lens:context {id}`.
 
 ## Example requests

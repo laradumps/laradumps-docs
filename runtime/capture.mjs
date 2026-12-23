@@ -12,7 +12,7 @@ const autoload = resolve(here, process.env.LARADUMPS_CORE ?? '../../laradumps-co
 const laravel = process.env.LARADUMPS_LARAVEL && resolve(process.env.LARADUMPS_LARAVEL);
 const examples = join(here, 'examples');
 const out = join(here, '../docs/public/runtime');
-const only = process.argv[2];
+const only = process.argv.slice(2);
 const THEMES = { dark: 'laradumps', light: 'laradumps-light' };
 const CDP = 9344;
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -60,7 +60,7 @@ const connect = async () => {
     throw new Error('LaraDumps did not start');
 };
 
-const DUMPS = '[data-ld-part="dumps"] [data-ld-part="dump"]';
+const DUMPS = '[data-ld-part="dumps"] [data-ld-part="dump"], [data-log-id]';
 
 try {
     ws = new WebSocket((await connect()).webSocketDebuggerUrl);
@@ -76,23 +76,76 @@ try {
     await sleep(1500);
     mkdirSync(out, { recursive: true });
 
-    const list = (dir, prefix) => readdirSync(join(examples, dir)).filter((f) => f.endsWith('.php') && !f.endsWith('.setup.php')).map((file) => ({ dir, file, name: prefix + file.replace(/\.php$/, '') }));
-    if (!laravel) console.log('LARADUMPS_LARAVEL not set: skipping the Laravel examples.');
-    const names = [...list('', ''), ...(laravel ? list('laravel', 'laravel-') : [])].filter((e) => !only || e.name === only);
-    for (const { dir, file, name } of names) {
+    const EXT = { js: '.js', go: '.go' };
+    const list = (dir) => {
+        const ext = EXT[dir] ?? '.php';
+        return readdirSync(join(examples, dir))
+            .filter((f) => f.endsWith(ext) && !f.endsWith(`.setup${ext}`))
+            .map((file) => ({ dir, file, ext, name: (dir ? `${dir}-` : '') + file.slice(0, -ext.length) }));
+    };
+    if (!laravel) console.log('LARADUMPS_LARAVEL not set: skipping the Laravel and Pest examples.');
+    const names = ['', 'js', 'go', ...(laravel ? ['laravel', 'pest'] : [])].flatMap(list).filter((e) => !only.length || only.includes(e.name));
+    const screens = JSON.parse(readFileSync(join(examples, 'screens.json'), 'utf8'));
+    const pick = (screen) =>
+        evaluate(`(() => {
+            const tabs = [...document.querySelectorAll('[role="tab"][data-screen]')];
+            const tab = ${screen ? `tabs.find((el) => el.dataset.screen.toLowerCase() === ${JSON.stringify(screen)})` : 'tabs[0]'};
+            tab?.click();
+            return tab?.dataset.screen ?? null;
+        })()`);
+
+    for (const { dir, file, ext, name } of names) {
+        await pick(null);
         await evaluate(`[...document.querySelectorAll('button')].find((b) => /clear/i.test(b.title + ' ' + (b.getAttribute('aria-label') ?? '')))?.click()`);
         await sleep(400);
         if (await evaluate(`document.querySelectorAll(${JSON.stringify(DUMPS)}).length`)) throw new Error('could not clear the app');
 
-        const setup = join(examples, dir, file.replace(/\.php$/, '.setup.php'));
-        writeFileSync(join(project, file), '<?php ' + readFileSync(join(examples, dir, file), 'utf8'));
+        const source = readFileSync(join(examples, dir, file), 'utf8');
+        const setupFile = join(examples, dir, file.replace(ext, `.setup${ext}`));
+        const setup = existsSync(setupFile) ? readFileSync(setupFile, 'utf8').replace(/^<\?php\s*/, '').replace(/\s*\n\s*/g, ' ') : '';
         const req = (p) => `require ${JSON.stringify(p)};`;
-        const body = [...(existsSync(setup) ? [setup] : []), join(project, file)].map(req).join(' ');
-        const code = dir === 'laravel'
-            ? `${req(join(laravel, 'vendor/autoload.php'))} $app = require ${JSON.stringify(join(laravel, 'bootstrap/app.php'))}; $app->make(Illuminate\\Contracts\\Console\\Kernel::class)->bootstrap(); class_alias(App\\Models\\User::class, 'User'); ${body} $app->terminate();`
-            : `${req(autoload)} ${body}`;
-        await run('php', ['-r', code], { cwd: dir === 'laravel' ? laravel : project });
-        await sleep(1200);
+
+        const execute = async () => {
+            if (dir === 'js') {
+                const sdk = resolve(here, process.env.LARADUMPS_JS ?? '../../laradumps-js', 'dist/laradumps.mjs');
+                writeFileSync(join(project, `${file.slice(0, -3)}.mjs`), `import { ds } from ${JSON.stringify(sdk)}; ${setup} ${source}`);
+                await run('node', [join(project, `${file.slice(0, -3)}.mjs`)], { cwd: project });
+            } else if (dir === 'go') {
+                const module = mkdtempSync(join(tmpdir(), 'ld-docs-go-'));
+                const sdk = resolve(here, process.env.LARADUMPS_GO ?? '../../laradumps-go');
+                writeFileSync(join(module, 'go.mod'), `module docsexample\n\ngo 1.23\n\nrequire github.com/laradumps/laradumps-go v0.0.0\n\nreplace github.com/laradumps/laradumps-go => ${sdk}\n`);
+                writeFileSync(join(module, file), source.replace('ds.Clear()', ''));
+                try {
+                    await run('go', ['run', '.'], { cwd: module, env: { ...process.env, LARADUMPS_PROJECT_PATH: project } });
+                } finally {
+                    rmSync(module, { recursive: true, force: true });
+                }
+            } else if (dir === 'pest') {
+                const tests = join(laravel, 'tests/Feature/DocsRuntime');
+                const test = `${file[0].toUpperCase()}${file.slice(1, -4)}Test.php`;
+                mkdirSync(tests, { recursive: true });
+                writeFileSync(join(tests, test), `<?php LaraDumps\\LaraDumpsCore\\Actions\\Config::sendInTests(true); ${source}`);
+                try {
+                    await run('vendor/bin/pest', [join('tests/Feature/DocsRuntime', test)], { cwd: laravel });
+                } finally {
+                    rmSync(tests, { recursive: true, force: true });
+                }
+            } else {
+                writeFileSync(join(project, file), '<?php ' + source);
+                const body = [...(existsSync(setupFile) ? [setupFile] : []), join(project, file)].map(req).join(' ');
+                const code = dir === 'laravel'
+                    ? `${req(join(laravel, 'vendor/autoload.php'))} $app = require ${JSON.stringify(join(laravel, 'bootstrap/app.php'))}; $app->make(Illuminate\\Contracts\\Console\\Kernel::class)->bootstrap(); class_alias(App\\Models\\User::class, 'User'); ${body} $app->terminate();`
+                    : `${req(autoload)} ${body}`;
+                await run('php', ['-r', code], { cwd: dir === 'laravel' ? laravel : project });
+            }
+        };
+        for (let tries = 0; tries < 2; tries++) {
+            await execute();
+            await sleep(1200);
+            if ((await pick(screens[name])) === null) throw new Error(`${name}: no "${screens[name] ?? 'home'}" screen in the app`);
+            await sleep(600);
+            if (await evaluate(`[...document.querySelectorAll(${JSON.stringify(DUMPS)})].some((row) => row.offsetHeight)`)) break;
+        }
 
         for (const [variant, theme] of Object.entries(THEMES)) {
             await evaluate(`[document.documentElement, ...document.querySelectorAll('[data-theme]')].forEach((el) => el.setAttribute('data-theme', ${JSON.stringify(theme)}))`);
@@ -100,7 +153,7 @@ try {
             await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 700, y: 995 });
             await sleep(400);
             const box = await evaluate(`(() => {
-                const rows = [...document.querySelectorAll(${JSON.stringify(DUMPS)})];
+                const rows = [...document.querySelectorAll(${JSON.stringify(DUMPS)})].filter((row) => row.offsetHeight);
                 if (!rows.length) return null;
                 const rects = rows.map((row) => row.getBoundingClientRect());
                 const top = Math.min(...rects.map((r) => r.top)), bottom = Math.max(...rects.map((r) => r.bottom));

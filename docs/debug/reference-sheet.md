@@ -49,7 +49,7 @@ Every helper and method, with a link to the page that explains it.
 | `@ds($var)` | Dump from a Blade view | [Macros and Blade](/debug/laravel#macros-and-blade) |
 | `ds()->markdown('# Hello')` | Render markdown as HTML | [Table and Markdown](/debug/laravel#table-and-markdown) |
 | `ds()->mailable(new TestMail())` | Show mail details and an HTML preview | [Mail](/debug/laravel#mail) |
-| `ds()->withContext('key')` | Show Laravel Context, optionally filtered by key | [Context](/debug/laravel#context) |
+| `ds($value)->withContext('key')` | Show Laravel Context, optionally filtered by key | [Context](/debug/laravel#context) |
 | `ds()->startProfile('label')`, `ds()->stopProfile()` | Start and stop a profile | [Profiler](/debug/profiler) |
 | `ds()->profile($callback, 'label')` | Profile a closure and return its result | [Profile a block](/debug/profiler#profile-a-block) |
 | `ds()->measure($name, $callback, $type, $metadata)` | Measure a closure inside a profile | [Name your own spans](/debug/profiler#name-your-own-spans) |
