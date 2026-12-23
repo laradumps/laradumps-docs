@@ -1063,10 +1063,6 @@ ds($order)->danger();</code></pre>
   border-radius: 6px;
   border: 1px solid var(--ld-line);
 }
-.bento-media .only-dark { display: none; }
-.bento-media .only-light { display: block; }
-:global(html.dark) .bento-media .only-dark { display: block; }
-:global(html.dark) .bento-media .only-light { display: none; }
 
 a.cell.small {
   position: relative;
@@ -1443,5 +1439,15 @@ a.cell.small:hover .cell-arrow {
   flex-wrap: wrap;
   justify-content: center;
   gap: 12px;
+}
+</style>
+
+<style>
+.ld-home .bento-media .only-dark,
+html.dark .ld-home .bento-media .only-light {
+  display: none;
+}
+html.dark .ld-home .bento-media .only-dark {
+  display: block;
 }
 </style>
