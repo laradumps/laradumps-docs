@@ -9,7 +9,7 @@
 
 The LaraDumps Desktop App runs on port `9191`, organizes dumps across named screens, and includes dedicated views for SQL queries, logs, jobs, mail, HTTP requests, Brain workflows, Xdebug, and profiling.
 
-<AppPreview screen="home" />
+<AppPreview />
 
 ## Core Workspace
 

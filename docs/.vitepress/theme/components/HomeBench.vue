@@ -15,11 +15,11 @@ const metrics = [
     detail: 'A tenth of the CPU',
   },
   {
-    before: '214 MB',
-    after: '118 MB',
-    label: 'macOS Apple Silicon download',
+    before: '225 MB',
+    after: '123 MB',
+    label: 'macOS .dmg, universal then, Apple Silicon only now',
     ratio: 55,
-    detail: '45% smaller installer',
+    detail: '45% smaller download',
   },
 ]
 
@@ -29,7 +29,7 @@ const rows = [
   ['First dump on screen after launch', '0.86–1.95 s', '0.69 s'],
   ['Memory after the burst', '501–505 MB', '395 MB'],
   ['Memory at rest', '181–184 MB', '179 MB'],
-  ['macOS download', '214 MB (universal)', '118 MB (Apple Silicon)'],
+  ['macOS download (.dmg)', '225 MB (universal)', '123 MB (Apple Silicon)'],
 ]
 </script>
 
@@ -67,7 +67,7 @@ const rows = [
     <details class="bench-details">
       <summary>
         <span>Full v4.20 vs v5 benchmark breakdown</span>
-        <span class="summary-meta">Apple M3 Pro · 10,000 concurrent dumps</span>
+        <span class="summary-meta">Apple M3 Pro · 10,000 dumps, 8 at a time</span>
       </summary>
       <div class="bench-table-wrap">
         <table class="bench-table">
@@ -87,7 +87,7 @@ const rows = [
           </tbody>
         </table>
         <p class="bench-note">
-          MacBook Pro with Apple M3 Pro, November 2026. Each dump is one request with a small array; the app keeps its default 300 dumps on screen. LaraDumps 5 is the median of 3 runs, 4.20 the range of 2.
+          MacBook Pro with Apple M3 Pro, November 2026. Each dump is one request with a small array; the app keeps its default 300 dumps on screen. LaraDumps 5 is the median of 3 runs of the 30 November build, 4.20 the range of 2. Download sizes are from the 4.20.0 and 5.0.0-beta.25 releases.
         </p>
       </div>
     </details>

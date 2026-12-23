@@ -8,8 +8,6 @@
 
 LaraDumps traces [Brain](https://github.com/r2luna/brain) Workflows and standalone Actions automatically so you can inspect every step, payload, metadata entry, and status transition without cluttering logs.
 
-<LensShowcase tab="brain" :allow-switch="false" />
-
 ## Enable tracking
 
 Brain is a [Lens plugin](/debug/lens-plugins): `app.observers.brain` is on by default when `r2luna/brain` is installed, and `php artisan lens:install` turns it off.

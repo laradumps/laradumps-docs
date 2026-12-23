@@ -52,9 +52,9 @@ ds()->measure('Price rules', fn () => $cart->applyRules());
 
 `measure($name, $callback, $type = 'app', $metadata = [])` returns what the callback returns. Outside a profile it only runs the callback.
 
-## CPU and memory (xhprof)
+## Function times (xhprof)
 
-With the [xhprof](https://pecl.php.net/package/xhprof) extension loaded, profiles also show function-level CPU and memory hotspots. The app shows how to install it when it is missing.
+With the [xhprof](https://pecl.php.net/package/xhprof) extension loaded, profiles also show how long each function of your app took. The app shows how to install it when it is missing.
 
 ```bash
 pecl install xhprof

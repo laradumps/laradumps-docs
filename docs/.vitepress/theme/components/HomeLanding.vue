@@ -16,7 +16,6 @@ const activeRuntime = ref('laravel')
 const copiedInstall = ref(false)
 const copiedSetup = ref(false)
 const activeSceneId = ref('home')
-const lensTab = ref('home')
 const downloadLabel = ref('Download v5')
 
 const stars = ref(null)
@@ -73,10 +72,6 @@ async function copySetup() {
   } catch {}
 }
 
-function scrollToWorkbench() {
-  document.getElementById('lens-workbench')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-}
-
 const integrations = [
   { name: 'Laravel', tag: '', icon: 'M12 2 3 7v10l9 5 9-5V7l-9-5Zm0 2.3L18.6 8 12 11.7 5.4 8 12 4.3ZM5 9.6l6 3.3v6.5l-6-3.3V9.6Zm8 9.8v-6.5l6-3.3v6.5l-6 3.3Z' },
   { name: 'Livewire', tag: '', icon: 'M13 2 4 14h7l-1 8 9-12h-7l1-8Z' },
@@ -90,19 +85,19 @@ const integrations = [
 const bentoCards = [
   {
     title: 'Profiler & flame graphs.',
-    text: 'Timeline, hotspots, and xhprof CPU and memory flame graphs down to each query and view.',
+    text: 'Timeline, hotspots, and a flame graph of the request, down to each query and view.',
     link: '/debug/profiler',
     icon: 'M3 3v18h18M7 15l4-4 3 3 6-6',
   },
   {
     title: 'Xdebug in the same window.',
-    text: 'Breakpoints, step over, step into, and live watches right next to your dumps.',
+    text: 'Breakpoints, step over, step into, and expression evaluation next to your dumps.',
     link: '/debug/xdebug',
     icon: 'M8 2l1.9 1.9M14.1 3.9 16 2M9 7.1v-1a3 3 0 1 1 6 0v1M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6M12 20v-9',
   },
   {
     title: 'Livewire, Inertia & Pest.',
-    text: 'Component state diffs, page visits, and dumps captured straight from failing tests.',
+    text: 'Component state changes, page visits, and the queries, logs, and dumps of each failing test.',
     link: '/debug/livewire',
     icon: 'M12 2l10 5-10 5L2 7l10-5zM2 17l10 5 10-5M2 12l10 5 10-5',
   },
@@ -114,77 +109,59 @@ const bentoCards = [
   },
 ]
 
-const scenarioTabs = [
-  { id: 'home', label: 'Overview', lens: 'home' },
-  { id: 'queries', label: 'SQL & N+1', lens: 'queries' },
-  { id: 'timeline', label: 'Timeline', lens: 'timeline' },
-  { id: 'inspect', label: 'Livewire & Brain', lens: 'inspect' },
-]
-
-const scenes = {
-  home: {
+const scenes = [
+  {
+    id: 'home',
+    label: 'Overview',
     file: 'app/Http/Controllers/CheckoutController.php',
-    lang: 'PHP',
-    explain: 'Home surfaces failing queries, duplicate SQL, and request latency first.',
+    explain: 'Home puts what needs attention first: error responses, failed queries and jobs, N+1, duplicate and slow queries.',
     linkLabel: 'LaraDumps Lens',
     href: '/debug/lens',
     lines: [
-      [{ t: '$orders = Order::where(', c: '' }, { t: "'user_id'", c: 'str' }, { t: ', $id)->get();', c: '' }],
-      [{ t: 'ds', c: 'fn' }, { t: '($cart)->', c: '' }, { t: 'label', c: 'fn' }, { t: '(', c: '' }, { t: "'checkout-totals'", c: 'str' }, { t: ');', c: '' }],
-      [{ t: 'return', c: 'kw' }, { t: ' $this->process($orders);', c: '' }],
+      [{ t: 'ds', c: 'fn' }, { t: '($order)->', c: '' }, { t: 'label', c: 'fn' }, { t: '(', c: '' }, { t: "'order'", c: 'str' }, { t: ');', c: '' }],
+      [{ t: 'ds', c: 'fn' }, { t: '(', c: '' }, { t: '"Spent so far: {$spent}"', c: 'str' }, { t: ')->', c: '' }, { t: 'success', c: 'fn' }, { t: '();', c: '' }],
     ],
   },
-  queries: {
-    file: 'app/Http/Controllers/CheckoutController.php:38',
-    lang: 'SQL + Trace',
-    explain: 'Duplicate SQL shapes group automatically with line trace and eager-load hints.',
+  {
+    id: 'queries',
+    label: 'SQL & N+1',
+    file: 'app/Http/Controllers/CheckoutController.php:20',
+    explain: 'Each query of an N+1 is flagged, with the relation to load when Lens can tell, the trace, and EXPLAIN on click.',
     linkLabel: 'Queries & N+1',
     href: '/debug/lens#queries',
     lines: [
       [{ t: 'foreach', c: 'kw' }, { t: ' ($orders ', c: '' }, { t: 'as', c: 'kw' }, { t: ' $order) {', c: '' }],
-      [{ t: '    $subtotal += $order->items->sum(', c: '' }, { t: "'price'", c: 'str' }, { t: ');', c: '' }],
-      [{ t: '}', c: '' }, { t: " // Try Order::with('items')", c: 'cm' }],
+      [{ t: '    $spent += $order->orderItems->sum(', c: '' }, { t: "'price'", c: 'str' }, { t: ');', c: '' }],
+      [{ t: '}', c: '' }],
     ],
   },
-  timeline: {
-    file: 'Request Waterfall · 42.8 ms',
-    lang: 'Timeline',
+  {
+    id: 'timeline',
+    label: 'Timeline',
+    file: 'app/Http/Controllers/CheckoutController.php:30',
     explain: 'One waterfall for Laravel phases, SQL queries, HTTP calls, and Web Vitals.',
     linkLabel: 'Timeline & spans',
-    href: '/debug/lens#tabs',
+    href: '/debug/lens#spans',
     lines: [
-      [{ t: '1. Bootstrap + Middleware   ', c: '' }, { t: '13.4 ms', c: 'num' }],
-      [{ t: '2. Controller + ', c: '' }, { t: '14', c: 'num' }, { t: ' SQL      ', c: '' }, { t: '24.6 ms', c: 'num' }],
-      [{ t: '3. Response + Views          ', c: '' }, { t: '4.8 ms', c: 'num' }],
+      [{ t: '$payment = Http::', c: '' }, { t: 'get', c: 'fn' }, { t: '(', c: '' }, { t: 'url', c: 'fn' }, { t: '(', c: '' }, { t: '"/api/payments/{$order->id}"', c: 'str' }, { t: '))->', c: '' }, { t: 'json', c: 'fn' }, { t: '();', c: '' }],
     ],
   },
-  inspect: {
-    file: 'app/Brain/Checkout/ProcessOrderWorkflow.php',
-    lang: 'Livewire & Brain',
-    explain: 'Inspect Livewire component diffs alongside Brain workflows and Auth checks.',
-    linkLabel: 'Brain Workflows',
-    href: '/debug/brain',
+  {
+    id: 'livewire',
+    label: 'Livewire',
+    file: 'app/Livewire/CheckoutSummary.php',
+    explain: 'Hover a component to outline it on the page. Click it to see its calls, changed properties, and dispatched events.',
+    linkLabel: 'Livewire & Volt',
+    href: '/debug/livewire',
     lines: [
-      [{ t: 'protected array $tasks = [', c: '' }],
-      [{ t: '    ValidateInventoryTask::class,', c: '' }, { t: ' ChargePaymentTask::class,', c: '' }],
-      [{ t: '    SendReceiptAction::class', c: '' }, { t: '];', c: '' }],
+      [{ t: '$this->coupon = ', c: '' }, { t: "'BETA20'", c: 'str' }, { t: ';', c: '' }],
+      [{ t: '$this->total = ', c: '' }, { t: '159.92', c: 'num' }, { t: ';', c: '' }],
+      [{ t: '$this->', c: '' }, { t: 'dispatch', c: 'fn' }, { t: '(', c: '' }, { t: "'cart-updated'", c: 'str' }, { t: ');', c: '' }],
     ],
   },
-}
+]
 
-const currentScene = computed(() => scenes[activeSceneId.value] ?? scenes.home)
-
-function selectScenario(tab) {
-  activeSceneId.value = tab.id
-  lensTab.value = tab.lens
-}
-
-function syncFromLens(tabId) {
-  lensTab.value = tabId
-  if (scenes[tabId]) {
-    activeSceneId.value = tabId
-  }
-}
+const currentScene = computed(() => scenes.find((scene) => scene.id === activeSceneId.value))
 
 const steps = [
   {
@@ -195,7 +172,7 @@ const steps = [
   },
   {
     title: 'Require the Composer package.',
-    text: 'Dev dependency only; installs in seconds.',
+    text: 'A dev dependency, then php artisan ds:init.',
     linkLabel: 'Quick start',
     link: '/get-started/quick-start',
   },
@@ -212,9 +189,9 @@ const docLinks = [
     description: 'Install the desktop app, add laradumps/laradumps via Composer, and run php artisan ds:init.',
   },
   {
-    title: 'Desktop App & CLI',
+    title: 'The Desktop App',
     href: '/get-started/the-app',
-    description: 'Inspect live dumps, switch theme skins, search history, and query runs from Artisan.',
+    description: 'Named screens, search across projects, saved dumps, observers, themes, and shortcuts.',
   },
   {
     title: 'LaraDumps Lens',
@@ -224,12 +201,12 @@ const docLinks = [
   {
     title: 'Livewire & Brain',
     href: '/debug/livewire',
-    description: 'Track component state diffs with DOM highlights and follow Brain workflows step by step.',
+    description: 'See component state changes, outline components on the page, and follow Brain workflows.',
   },
   {
     title: 'Profiler & Xdebug',
     href: '/debug/profiler',
-    description: 'Flame graphs with xhprof and step-by-step Xdebug debugging in the same window.',
+    description: 'Find where a request spends its time, or step through it with Xdebug in the same window.',
   },
   {
     title: 'MCP Server & SDKs',
@@ -256,7 +233,7 @@ const docLinks = [
           <h1 class="hero-title">Debug PHP &amp; Laravel without stopping your app.</h1>
 
           <p class="hero-lead">
-            Replace <code>dd()</code> with <code>ds()</code>. Inspect dumps, SQL queries, Livewire state, Inertia visits, Brain workflows, and Xdebug profiles in the desktop app or straight inside your browser.
+            Replace <code>dd()</code> with <code>ds()</code>. Dumps, SQL queries, logs, and Brain workflows show in the desktop app or inside your own page, where Lens adds Livewire state and Inertia visits.
           </p>
 
           <div class="hero-ctas">
@@ -324,34 +301,10 @@ const docLinks = [
           </p>
         </div>
 
-        <!-- 2. Hero Shot: Interactive Desktop App + Overlapping Lens Card -->
+        <!-- 2. Hero Shot: real capture of the desktop app -->
         <div class="hero-shot-wrap">
           <div class="ld-frame hero-frame">
-            <div class="hero-stage">
-              <AppPreview screen="home" />
-
-              <aside class="hero-lens-float" aria-label="LaraDumps Lens quick preview">
-                <div class="float-chrome">
-                  <span class="float-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-                  <span class="float-url">shop.test/checkout</span>
-                  <span class="float-pill">Lens</span>
-                </div>
-                <div class="float-body">
-                  <div class="float-row">
-                    <span class="float-warn">1 N+1</span>
-                    <strong>CheckoutController.php:38</strong>
-                    <span class="float-ms">42.8 ms</span>
-                  </div>
-                  <p class="float-hint">
-                    <code>order_items</code> ran 8× — try <code>-&gt;with('items')</code>
-                  </p>
-                  <button type="button" class="float-btn" @click="scrollToWorkbench">
-                    <span>Try Lens below</span>
-                    <kbd class="ld-kbd">Alt+Shift+L</kbd>
-                  </button>
-                </div>
-              </aside>
-            </div>
+            <AppPreview />
           </div>
         </div>
       </section>
@@ -399,7 +352,7 @@ const docLinks = [
           <div class="cell wide">
             <div class="cell-copy">
               <p>
-                <strong>Every query, with its source.</strong> SQL grouped by shape, execution time, the file and line that ran it, and context captured alongside your dumps.
+                <strong>Every query, with its source.</strong> Each SQL statement with its bindings, its time, and the file and line that ran it. Laravel Context can go along with your dumps.
               </p>
               <a class="ld-link" :href="withBase('/debug/laravel')">Laravel &amp; Queries <span class="arrow" aria-hidden="true">→</span></a>
             </div>
@@ -422,7 +375,7 @@ const docLinks = [
       </section>
 
       <!-- 5. Lens Workbench (Wide Filament-style Code -> Result) -->
-      <section id="lens-workbench" class="ld-section is-ruled ld-reveal">
+      <section class="ld-section is-ruled ld-reveal">
         <header class="ld-head">
           <p class="ld-eyebrow">In-browser · LaraDumps Lens</p>
           <h2 class="ld-h2">Inspect every request inside your page</h2>
@@ -434,16 +387,16 @@ const docLinks = [
         <div class="wb-bar">
           <div class="wb-tabs" role="tablist" aria-label="Lens capabilities">
             <button
-              v-for="tab in scenarioTabs"
-              :key="tab.id"
+              v-for="scene in scenes"
+              :key="scene.id"
               type="button"
               role="tab"
               class="wb-tab"
-              :class="{ 'is-active': lensTab === tab.lens }"
-              :aria-selected="lensTab === tab.lens"
-              @click="selectScenario(tab)"
+              :class="{ 'is-active': activeSceneId === scene.id }"
+              :aria-selected="activeSceneId === scene.id"
+              @click="activeSceneId = scene.id"
             >
-              {{ tab.label }}
+              {{ scene.label }}
             </button>
           </div>
           <a class="ld-link" :href="withBase(currentScene.href)">{{ currentScene.linkLabel }} <span class="arrow" aria-hidden="true">→</span></a>
@@ -454,7 +407,6 @@ const docLinks = [
             <div class="wb-code-strip">
               <div class="wb-code-meta">
                 <span class="wb-file">{{ currentScene.file }}</span>
-                <span class="wb-lang">{{ currentScene.lang }}</span>
               </div>
               <div class="wb-code-row">
                 <pre class="wb-pre"><code><span v-for="(line, li) in currentScene.lines" :key="li" class="code-line"><span v-for="(tok, ti) in line" :key="ti" :class="tok.c ? `c-${tok.c}` : ''">{{ tok.t }}</span></span></code></pre>
@@ -463,7 +415,7 @@ const docLinks = [
             </div>
 
             <div class="wb-lens-stage">
-              <LensShowcase :tab="lensTab" @tab-change="syncFromLens" />
+              <LensShowcase :tab="activeSceneId" />
             </div>
           </div>
         </div>
@@ -472,11 +424,11 @@ const docLinks = [
       <!-- 6. Benchmark (v4 vs v5) -->
       <HomeBench />
 
-      <!-- 7. Running in a minute -->
+      <!-- 7. Quick start -->
       <section class="ld-section is-ruled ld-reveal">
         <header class="ld-head">
           <p class="ld-eyebrow">Quick Start</p>
-          <h2 class="ld-h2">Running in a minute</h2>
+          <h2 class="ld-h2">Up and running in three steps</h2>
         </header>
 
         <div class="setup-grid">
@@ -497,7 +449,7 @@ const docLinks = [
           <div class="ld-frame">
             <div class="terminal">
               <div class="terminal-head">
-                <span class="float-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
                 <span class="terminal-title">Terminal</span>
                 <button type="button" class="terminal-copy" @click="copySetup">
                   {{ copiedSetup ? 'Copied' : 'Copy' }}
@@ -825,126 +777,15 @@ ds($order)->danger();</code></pre>
     inset 0 0 0 1px var(--ld-frame-ring),
     0 32px 72px -32px rgba(0, 0, 0, 0.55);
 }
-.hero-stage {
-  position: relative;
-  display: grid;
-  gap: 12px;
-}
-.hero-lens-float {
-  border: 1px solid var(--ld-line);
-  border-radius: 10px;
-  background: var(--ld-bg-elevated);
-  overflow: hidden;
-  box-shadow: 0 20px 44px -16px rgba(0, 0, 0, 0.45);
-}
-@media (min-width: 960px) {
-  .hero-lens-float {
-    position: absolute;
-    right: 16px;
-    bottom: 16px;
-    width: 340px;
-  }
-}
-.float-chrome {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 30px;
-  padding: 0 10px;
-  border-bottom: 1px solid var(--ld-line);
-  background: var(--ld-bg-alt);
-  font-family: var(--ld-font-mono);
-  font-size: 11px;
-  color: var(--ld-text-3);
-}
-.float-dots {
+.window-dots {
   display: inline-flex;
   gap: 5px;
 }
-.float-dots i {
+.window-dots i {
   width: 7px;
   height: 7px;
   border-radius: 50%;
   background: var(--ld-line-strong);
-}
-.float-url {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.float-pill {
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: var(--ld-brand-soft);
-  color: var(--ld-brand-text);
-  font-size: 10px;
-  font-weight: 600;
-}
-.float-body {
-  padding: 12px;
-  display: grid;
-  gap: 8px;
-}
-.float-row {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-family: var(--ld-font-mono);
-  font-size: 11px;
-  color: var(--ld-text-1);
-}
-.float-row strong {
-  font-weight: 500;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.float-warn {
-  padding: 1px 6px;
-  border-radius: 4px;
-  background: var(--ld-brand-soft);
-  color: var(--ld-brand-text);
-  font-weight: 600;
-  flex: none;
-}
-.float-ms {
-  margin-left: auto;
-  color: var(--ld-text-3);
-  flex: none;
-}
-.float-hint {
-  margin: 0;
-  font-size: 12px;
-  line-height: 1.45;
-  color: var(--ld-text-2);
-}
-.float-hint code {
-  font-family: var(--ld-font-mono);
-  font-size: 11px;
-  color: var(--ld-text-1);
-}
-.float-btn {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  width: 100%;
-  padding: 7px 10px;
-  border: 1px solid var(--ld-line);
-  border-radius: 6px;
-  background: var(--ld-bg-code);
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--ld-text-1);
-  cursor: pointer;
-  transition: border-color 0.14s ease, background-color 0.14s ease;
-}
-.float-btn:hover {
-  border-color: var(--ld-brand);
-  background: var(--ld-bg-hover);
 }
 
 /* Integrations */
@@ -1198,7 +1039,6 @@ a.cell.small:hover .cell-arrow {
 .c-kw { color: var(--ld-syn-keyword); }
 .c-fn { color: var(--ld-syn-type); }
 .c-str { color: var(--ld-syn-string); }
-.c-cm { color: var(--ld-syn-comment); font-style: italic; }
 .c-num { color: var(--ld-syn-num); }
 .wb-explain {
   margin: 0;

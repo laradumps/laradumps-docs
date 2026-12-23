@@ -123,7 +123,7 @@ lens:
 
 ## Queries
 
-<LensShowcase tab="queries" :allow-switch="false" />
+<LensShowcase tab="queries" />
 
 - Each query is one row, in the order it ran. Its shape is the SQL with the values replaced by `?`; `lens:queries` groups the rows by shape.
 - **N+1**: one shape run with different values from the same place is flagged, with the relation to load when Lens can tell (`Try ->with('product')`).

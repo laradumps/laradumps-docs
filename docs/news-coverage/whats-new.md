@@ -19,7 +19,7 @@ The desktop app keeps up with a burst of dumps instead of falling behind. Measur
 | First dump on screen after launch | 0.86–1.95 s | 0.69 s |
 | Memory after the burst | 501–505 MB | 395 MB |
 | Memory at rest | 181–184 MB | 179 MB |
-| macOS download | 214 MB (universal) | 118 MB (Apple Silicon; Intel has its own) |
+| macOS download (.dmg) | 225 MB (universal) | 123 MB (Apple Silicon; Intel has its own) |
 
 Where it comes from: the server moved out of the window into the app's main process, dumps reach the screen once per frame instead of one by one, memory is collected when a burst ends, and the Mac build ships one architecture per download.
 

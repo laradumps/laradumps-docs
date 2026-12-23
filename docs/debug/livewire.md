@@ -8,7 +8,7 @@
 
 Inspect every Livewire and Volt component rendered on the current page from the **Livewire** tab inside [LaraDumps Lens](/debug/lens).
 
-<LensShowcase tab="livewire" :allow-switch="false" />
+<LensShowcase tab="livewire" />
 
 ## Enable the observer
 
