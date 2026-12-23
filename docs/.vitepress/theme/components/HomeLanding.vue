@@ -249,7 +249,7 @@ const docLinks = [
         <div class="hero-copy">
           <a class="hero-pill" :href="withBase('/debug/lens')">
             <span class="pill-dot" aria-hidden="true"></span>
-            <span>v5 beta · LaraDumps Lens inside your pages</span>
+            <span>v5 beta · LaraDumps Lens</span>
             <span class="arrow" aria-hidden="true">→</span>
           </a>
 
@@ -619,7 +619,7 @@ ds($order)->danger();</code></pre>
 }
 .hero-copy {
   position: relative;
-  max-width: 820px;
+  max-width: 920px;
 }
 
 .hero-pill {
@@ -696,7 +696,7 @@ ds($order)->danger();</code></pre>
   display: flex;
   flex-wrap: wrap;
   align-items: stretch;
-  max-width: 720px;
+  max-width: 100%;
   margin-top: 16px;
   border: 1px solid var(--ld-line);
   border-radius: 8px;
@@ -706,6 +706,7 @@ ds($order)->danger();</code></pre>
 @media (min-width: 640px) {
   .install-box {
     flex-wrap: nowrap;
+    width: fit-content;
   }
 }
 .install-tabs {
