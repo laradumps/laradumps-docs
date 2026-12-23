@@ -14,7 +14,7 @@ jobs:
       uses: ScholliYT/Broken-Links-Crawler-Action@v3
       with:
         website_url: 'https://laradumps.dev'
-        exclude_url_prefix: 'mailto:,data:,https://twitter.com/luanfreitasdev,https://getcomposer.org'
+        exclude_url_prefix: 'mailto:,data:,https://twitter.com/luanfreitasdev,https://getcomposer.org,https://fonts.googleapis.com,https://fonts.gstatic.com'
         verbose: 'true'
         max_retry_time: 30
         max_retries: 5
