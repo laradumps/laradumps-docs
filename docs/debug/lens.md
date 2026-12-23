@@ -99,7 +99,7 @@ Each page response carries its Lens request id in the `X-LaraDumps-Request` head
 | **Models** | Eloquent models retrieved, created, updated and deleted per class during the request. Needs `lens.observers.eloquent` |
 | **Events** | Application events dispatched during the request, listener count and payload. Needs `lens.observers.events` |
 | **Views** | Blade views and components rendered during the request and their data keys. Needs `lens.observers.views` |
-| **Notifications** | Notifications sent across channels and broadcasts dispatched during the request. Needs `lens.observers.notifications` |
+| **Notifications** | Notifications sent across channels and queued broadcasts dispatched during the request. Needs `lens.observers.notifications` |
 | **Request** | Matched route, action, middleware, parameters, headers and session data. Needs `lens.observers.request` |
 | **Timeline** | Unified waterfall of Laravel phases, queries, HTTP calls, cache ops, mails, events, your own spans and Browser Web Vitals |
 | **History** | Off by default: turn it on in **Settings** (`lens.observers.history: true`). Past requests kept on disk for 7 days, searchable by route, path or method, status and time. Click one to open it, or clear them all |
