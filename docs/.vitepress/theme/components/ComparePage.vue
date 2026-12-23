@@ -4,6 +4,7 @@ import { withBase } from 'vitepress'
 import HomeFooter from './HomeFooter.vue'
 import ToolLogo from './ToolLogo.vue'
 
+const reviewed = { iso: '2026-12-23', label: '23 December 2026' }
 const maxPicked = 4
 const ours = 7
 const tools = ['Telescope', 'Debugbar', 'Ray', 'Clockwork', 'Herd Pro', 'EnvKit', 'Buggregator', 'LaraDumps']
@@ -191,6 +192,11 @@ const href = (link) => (link.startsWith('/') ? withBase(link) : link)
 
       <section class="ld-section is-ruled">
         <h2 class="ld-h2">Feature by feature</h2>
+        <p class="ld-sub">
+          Last reviewed on <time :datetime="reviewed.iso">{{ reviewed.label }}</time>. A tool may have added or changed
+          a feature since then, so check its docs too. If a row is out of date,
+          <a class="source" href="https://github.com/laradumps/laradumps-docs/issues" target="_blank" rel="noopener noreferrer">open an issue</a>.
+        </p>
         <p class="summary" aria-live="polite">{{ summary }}</p>
 
         <div class="tools">
@@ -271,9 +277,7 @@ const href = (link) => (link.startsWith('/') ? withBase(link) : link)
       <section class="ld-section is-ruled">
         <h2 class="ld-h2">Sources</h2>
         <p class="ld-sub">
-          Read on 23 December 2026. Tools change, so the linked pages are the authority. If something here is out of
-          date,
-          <a class="source" href="https://github.com/laradumps/laradumps-docs/issues" target="_blank" rel="noopener noreferrer">open an issue</a>.
+          Read on <time :datetime="reviewed.iso">{{ reviewed.label }}</time>. The linked pages are the authority.
         </p>
         <dl class="sources">
           <div v-for="item in sources" :key="item.title">
@@ -365,14 +369,15 @@ figcaption { margin-top: 14px; }
 .cards h3 { display: flex; align-items: center; gap: 10px; }
 .cards p { margin-top: 8px; max-width: 62ch; font-size: 16px; line-height: 1.6; color: var(--ld-text-2); }
 
-.summary { margin-top: 12px; color: var(--ld-text-2); }
+time { font-weight: 600; color: var(--ld-text-1); white-space: nowrap; }
+.summary { margin-top: 26px; font-size: 15px; color: var(--ld-text-2); }
 .tools {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 4px 28px;
-  margin-top: 22px;
+  margin-top: 10px;
   padding-block: 8px;
   border-block: 1px solid var(--ld-line);
 }
