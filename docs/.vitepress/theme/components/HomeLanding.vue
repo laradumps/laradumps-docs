@@ -159,6 +159,21 @@ const scenes = [
       [{ t: '$this->', c: '' }, { t: 'dispatch', c: 'fn' }, { t: '(', c: '' }, { t: "'cart-updated'", c: 'str' }, { t: ');', c: '' }],
     ],
   },
+  {
+    id: 'brain',
+    label: 'Brain',
+    file: 'app/Brain/Workflows/PlaceOrder.php',
+    explain: 'Each workflow with the time of its actions and the line that ran it. Click an action to read its payload.',
+    linkLabel: 'Brain workflows',
+    href: '/debug/brain',
+    lines: [
+      [{ t: 'protected array', c: 'kw' }, { t: ' $actions = [', c: '' }],
+      [{ t: '    CheckPayment::', c: '' }, { t: 'class', c: 'kw' }, { t: ',', c: '' }],
+      [{ t: '    MarkOrderAsPaid::', c: '' }, { t: 'class', c: 'kw' }, { t: ',', c: '' }],
+      [{ t: '    SendReceipt::', c: '' }, { t: 'class', c: 'kw' }, { t: ',', c: '' }],
+      [{ t: '];', c: '' }],
+    ],
+  },
 ]
 
 const currentScene = computed(() => scenes.find((scene) => scene.id === activeSceneId.value))

@@ -6,6 +6,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const origin = process.argv[2] ?? 'http://localhost:8077';
+const only = process.argv.slice(3);
 const out = join(dirname(fileURLToPath(import.meta.url)), '../docs/public/demo');
 const APP = process.env.LARADUMPS_BIN ?? '/Applications/LaraDumps.app/Contents/MacOS/LaraDumps';
 const CHROME = process.env.CHROME_BIN ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
@@ -55,6 +56,7 @@ const session = async (bin, args, isPage, size, work) => {
             return result.value;
         };
         const shoot = async (name) => {
+            if (only.length && !only.some((prefix) => name.startsWith(prefix))) return;
             const { data } = await send('Page.captureScreenshot', { format: 'webp', quality: 85 });
             writeFileSync(join(out, `${name}.webp`), Buffer.from(data, 'base64'));
             console.log(name);
@@ -108,6 +110,18 @@ const captureLens = async ({ send, evaluate, shoot }) => {
         await tab('Livewire');
         await click('[data-lens-part="component-tree"]', 'checkout-summary');
         await shoot(`lens-livewire-${theme}`);
+
+        await evaluate(`(() => {
+            const form = Object.assign(document.createElement('form'), { method: 'post', action: '/orders' });
+            form.append(Object.assign(document.createElement('input'), { name: '_token', value: document.querySelector('[data-csrf]').dataset.csrf }));
+            document.body.append(form);
+            form.submit();
+        })()`);
+        await sleep(2500);
+        await tab('Brain');
+        await evaluate(`${LENS}.querySelector('.ld-brain-row').click()`);
+        await sleep(500);
+        await shoot(`lens-brain-${theme}`);
     }
 };
 
@@ -133,4 +147,4 @@ if (await portBusy(9191)) {
 }
 mkdirSync(out, { recursive: true });
 await session(CHROME, ['--headless=new', '--no-first-run', '--hide-scrollbars', 'about:blank'], (t) => t.type === 'page', { width: 1080, height: 660 }, captureLens);
-await session(APP, ['--host-resolver-rules=MAP *.github.com ~NOTFOUND, MAP github.com ~NOTFOUND'], (t) => t.type === 'page' && t.url.includes('index.html'), { width: 1080, height: 600 }, captureApp);
+if (!only.length || only.some((prefix) => prefix.startsWith('app'))) await session(APP, ['--host-resolver-rules=MAP *.github.com ~NOTFOUND, MAP github.com ~NOTFOUND'], (t) => t.type === 'page' && t.url.includes('index.html'), { width: 1080, height: 600 }, captureApp);

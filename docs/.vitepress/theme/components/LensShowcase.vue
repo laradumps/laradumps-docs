@@ -10,6 +10,7 @@ const alts = {
   queries: 'LaraDumps Lens docked at the bottom of a checkout page, Queries tab: an N+1 query opened with its suggestion, trace and EXPLAIN',
   timeline: 'LaraDumps Lens docked at the bottom of a checkout page, Timeline tab: SQL queries and an HTTP call on one waterfall, with server time and Web Vitals',
   livewire: 'LaraDumps Lens docked at the bottom of a checkout page, Livewire tab: a component outlined on the page, with its calls, changed properties and dispatched event',
+  brain: 'LaraDumps Lens docked at the bottom of an order confirmation page, Brain tab: the PlaceOrder workflow with the time of its three tasks and the payload of the last one',
 }
 </script>
 
@@ -17,7 +18,7 @@ const alts = {
   <figure class="lens-shot">
     <figcaption class="shot-bar">
       <span class="shot-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-      <span class="shot-url">localhost:8077/checkout</span>
+      <span class="shot-url">localhost:8077/{{ tab === 'brain' ? 'orders' : 'checkout' }}</span>
     </figcaption>
     <div class="shot-view">
       <img v-for="theme in ['dark', 'light']" :key="theme" :class="`only-${theme}`" :src="withBase(`/demo/lens-${tab}-${theme}.webp`)" :alt="alts[tab]" width="2160" height="1320" loading="lazy" />

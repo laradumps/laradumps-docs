@@ -26,14 +26,16 @@
     <header><span>Project</span><livewire:cart-badge /></header>
     <main>
         <section>
-            <h1>Checkout · Order #{{ $order->id }}</h1>
+            <h1>{{ $title ?? 'Checkout' }} · Order #{{ $order->id }}</h1>
             <ul>
                 @foreach ($order->orderItems as $item)
                     <li><span>{{ $item->name }}</span><span>${{ number_format($item->price, 2) }}</span></li>
                 @endforeach
             </ul>
         </section>
-        <livewire:checkout-summary />
+        @empty($title)
+            <livewire:checkout-summary />
+        @endempty
     </main>
 </body>
 </html>
