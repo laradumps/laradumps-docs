@@ -93,6 +93,7 @@ export default defineConfig({
           { text: "What's New in v5", link: '/news-coverage/whats-new' },
           { text: 'Release Notes', link: '/news-coverage/release-notes' },
           { text: 'Upgrade Guide', link: '/news-coverage/upgrade-guide' },
+          { text: 'Compare tools', link: '/compare' },
           { text: 'Support & Source Code', link: '/news-coverage/support-and-sourcecode' },
         ],
       },

@@ -4,6 +4,7 @@ import { enhanceAppWithTabs } from 'vitepress-plugin-tabs/client'
 import FloatingVue from 'floating-vue'
 import AppPreview from './components/AppPreview.vue'
 import BetaBanner from './components/BetaBanner.vue'
+import ComparePage from './components/ComparePage.vue'
 import Contributors from './components/Contributors.vue'
 import DumpPreview from './components/DumpPreview.vue'
 import HomeLanding from './components/HomeLanding.vue'
@@ -34,6 +35,7 @@ export default {
       },
     })
     app.component('AppPreview', AppPreview)
+    app.component('ComparePage', ComparePage)
     app.component('Contributors', Contributors)
     app.component('DumpPreview', DumpPreview)
     app.component('HomeLanding', HomeLanding)

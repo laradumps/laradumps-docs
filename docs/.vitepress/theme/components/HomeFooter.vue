@@ -25,6 +25,7 @@ const columns = [
   {
     heading: 'Project',
     links: [
+      { label: 'Compare tools', href: '/compare' },
       { label: 'MCP Server', href: '/debug/mcp-server' },
       { label: 'JS & Go SDKs', href: '/debug/js-and-go' },
       { label: "What's New in v5", href: '/news-coverage/whats-new' },
