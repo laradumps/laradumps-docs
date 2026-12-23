@@ -563,9 +563,10 @@ ds($order)->danger();</code></pre>
   padding-bottom: clamp(56px, 8vw, 96px);
 }
 .hero-glow {
+  --glow-top: calc(var(--vp-nav-height) + var(--vp-layout-top-height, 0px));
   position: absolute;
-  inset: -40px 0 auto 0;
-  height: 540px;
+  inset: calc(-1 * var(--glow-top)) 0 auto 0;
+  height: calc(500px + var(--glow-top));
   background: var(--ld-glow);
   pointer-events: none;
 }
@@ -860,6 +861,7 @@ ds($order)->danger();</code></pre>
 }
 .cell.wide {
   display: flex;
+  min-width: 0;
   flex-direction: column;
   justify-content: space-between;
   gap: 20px;
@@ -885,25 +887,19 @@ ds($order)->danger();</code></pre>
 }
 
 .bento-media {
-  position: relative;
-  display: grid;
-  gap: 8px;
-  padding: 12px 12px 0;
-  border: 1px solid var(--ld-line);
+  border: 1px solid var(--ld-line-strong);
   border-bottom: 0;
   border-radius: 10px 10px 0 0;
-  background: var(--ld-bg-alt);
-  max-height: 250px;
+  max-height: 390px;
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 48px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 48px), transparent);
 }
 .bento-media img {
-  display: block;
-  width: 100%;
+  width: 680px;
+  max-width: none;
   height: auto;
-  border-radius: 6px;
-  border: 1px solid var(--ld-line);
+  margin-left: -24px;
 }
 
 a.cell.small {

@@ -34,7 +34,7 @@ const profile = mkdtempSync(join(tmpdir(), 'ld-docs-app-'));
 const project = mkdtempSync(join(tmpdir(), 'ld-docs-project-'));
 writeFileSync(join(project, 'laradumps.yaml'), 'app:\n  host: 127.0.0.1\n  port: 9191\n');
 
-const app = spawn(BIN, [`--user-data-dir=${profile}`, `--remote-debugging-port=${CDP}`], {
+const app = spawn(BIN, [`--user-data-dir=${profile}`, `--remote-debugging-port=${CDP}`, '--host-resolver-rules=MAP *.github.com ~NOTFOUND, MAP github.com ~NOTFOUND'], {
     stdio: 'ignore',
     env: { ...process.env, XDG_CONFIG_HOME: profile }
 });
