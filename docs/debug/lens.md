@@ -74,7 +74,7 @@ To hide it for one browser session only, hold `Shift` and click the **✕** on t
 - **Install as a PWA**: from the standalone `/_laradumps/lens/tab` view in Chromium browsers (Chrome, Edge, Brave, Arc), click the install button in the address bar to install Lens as a standalone app window with its own Dock/taskbar icon (`manifest.webmanifest` + local service worker).
 - **Requests**: the list on the right holds the requests of the page: the page itself, AJAX, Livewire and Inertia. `↑` and `↓` move between them. Drag its edge to resize it; double-click the edge to reset.
 - **HTTP, Background, All**: the row above the list picks what it shows. **HTTP** (the default) lists what this browser did. **Background** lists queued jobs, Artisan and scheduled commands, tests and requests made without a page (see [Outside the page](#outside-the-page)). **All** lists both in the order they ran. Each shows how many records it holds, and Lens remembers your choice.
-- **Pause** on a tab (for example Queries) stops new requests from recording that tab, so the list stops piling up. What is already there stays.
+- **Pause** on a tab (for example Queries) stops new requests from recording that tab, so the list stops piling up. What is already there stays. On screens that do not record by themselves (Home, Timeline, Inspect, Compare, History), the same button pauses Lens in this browser.
 
 Lens reads nothing while the tab is in the background, even when the page keeps sending AJAX. One read catches up when you come back.
 
@@ -101,6 +101,7 @@ Each page response carries its Lens request id in the `X-LaraDumps-Request` head
 | **Views** | Blade views and components rendered during the request and their data keys. Needs `lens.observers.views` |
 | **Notifications** | Notifications sent across channels and queued broadcasts dispatched during the request. Needs `lens.observers.notifications` |
 | **Request** | Matched route, action, middleware, parameters, headers and session data. Needs `lens.observers.request` |
+| **Profiler** | Off by default: turn it on in **Settings** (`lens.observers.profiler: true`). Where the time of the request went: queries, events, views and your own code on one timeline, with a filter by type. The time Lens itself takes is left out of the total |
 | **Timeline** | Unified waterfall of Laravel phases, queries, HTTP calls, cache ops, mails, events, your own spans and Browser Web Vitals |
 | **History** | Off by default: turn it on in **Settings** (`lens.observers.history: true`). Past requests kept on disk for 7 days, searchable by route, path or method, status and time. Click one to open it, or clear them all |
 | **Compare** | The latest run against a saved baseline. Shows once a baseline exists |
@@ -288,7 +289,7 @@ The gear in the panel opens **Settings**:
 
 - **Panel**: dock to the bottom, flag new requests in the tab title while using the dedicated tab view, or toggle icons on tabs.
 - **Visible tabs**: hides selected tabs from the top bar and Home cards (browser-saved, across ports on the same host). Requests still keep recording them — if a request has entries for a hidden tab, a **`+N hidden`** chip appears at the end of the bar so you can jump straight into it.
-- **Observers (`laradumps.yaml`)**: enables or disables `lens.observers.*` (`livewire`, `inertia`, `cache`, `gate`, `commands`, `scheduled_commands`, `eloquent`, `events`, `views`, `notifications`, `request`) directly in `laradumps.yaml` from the browser; disabled observers are not recorded at all. Changes apply from the next request (reload once after turning on `livewire` or `inertia`).
+- **Observers (`laradumps.yaml`)**: enables or disables `lens.observers.*` (`livewire`, `inertia`, `cache`, `gate`, `commands`, `scheduled_commands`, `eloquent`, `events`, `views`, `notifications`, `request`, `profiler`) directly in `laradumps.yaml` from the browser; disabled observers are not recorded at all. Changes apply from the next request (reload once after turning on `livewire` or `inertia`).
 
 ## Limits
 
