@@ -68,6 +68,7 @@ export default defineConfig({
 
     nav: [
       { text: 'Docs', link: '/get-started/introduction', activeMatch: '^/(get-started|debug)/' },
+      { text: 'Compare', link: '/compare' },
       { text: 'LaraDumps Lens', link: '/debug/lens', activeMatch: '^/debug/lens' },
       { text: "What's New", link: '/news-coverage/whats-new', activeMatch: '^/news-coverage/' },
     ],
