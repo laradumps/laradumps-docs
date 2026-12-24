@@ -19,6 +19,17 @@ The endpoint is `http://127.0.0.1:3002/mcp`. Use your own port if you changed it
 
 :::tabs
 == Claude Code
+Install the [LaraDumps plugin](https://github.com/laradumps/claude-plugin). It connects the MCP server and adds a skill that finds N+1 queries and slow pages with [Lens](/debug/lens):
+
+```bash
+claude plugin marketplace add laradumps/claude-plugin
+claude plugin install laradumps@laradumps
+```
+
+If you changed the port, run `/plugin configure laradumps@laradumps` in Claude Code and set the URL.
+
+To connect only the MCP server, without the plugin:
+
 ```bash
 claude mcp add laradumps http://127.0.0.1:3002/mcp --transport http
 ```
