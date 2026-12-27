@@ -69,7 +69,7 @@ Tools that take a `limit` return the latest items, up to that number.
 
 | Tool | Description |
 |---|---|
-| `get_dumps` | Captured dumps. |
+| `get_dumps` | Captured dumps. A dump with [`trace()`](/debug/php#trace) lists who called it. |
 | `get_logs` | Captured logs: id, level, message, context, date. |
 | `get_log_details` | One log, by `log_id`. |
 | `summarize_logs` | The last 50 logs. |
@@ -102,6 +102,7 @@ The `lens_requests` and `lens_request` tools read what [Lens](/debug/lens) recor
 | You ask | Used |
 |---|---|
 | "What caused the last error?" | `get_logs`, `analyze_last_exception` |
+| "Who called this with a negative total?" | `get_dumps` |
 | "Which routes are slow?" | `analyze_profiler` |
 | "Is there an N+1 on the orders page?" | `lens_requests`, `lens_request` |
 | "Stop watching logs." | `toggle_env` |
