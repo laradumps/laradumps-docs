@@ -19,11 +19,11 @@ The LaraDumps Desktop App runs on port `9191`, organizes dumps across named scre
 - **Pause:** Freeze incoming payloads while inspecting a complex trace.
 - **Repeats:** The same dump or log sent again groups into one row with a `×N` count. `ui.group_repeats: false` in `laradumps.yaml` turns it off.
 - **Pause from code:** `ds()->pause()` shows a card with a countdown and a **Continue** button. See [Pause](/debug/php#pause).
-- **Observers:** Click the `i` beside the project name to turn `queries`, `jobs`, `mail`, `http`, `brain`, `logs` and `profiler` on or off for that project. Changes sync with `laradumps.yaml`.
+- **Observers:** Click **+ Tab** beside the tabs (the **Views** button on Linux) to turn `queries`, `jobs`, `mail`, `http`, `brain`, `logs` and `profiler` on for that project. Closing a tab turns its observer off. Changes sync with `laradumps.yaml`.
 - **Tail Log:** Stream any `.log` file directly inside the app without leaving your project.
 
 ::: info Desktop App & LaraDumps Lens together
-**Queries**, **Jobs**, **Mail**, **HTTP Client**, and **Brain** are recorded inside [LaraDumps Lens](/debug/lens) automatically, and can also be streamed live into the Desktop App via the project info or `app.observers.*` in `laradumps.yaml`.
+**Queries**, **Jobs**, **Mail**, **HTTP Client**, and **Brain** are recorded inside [LaraDumps Lens](/debug/lens) automatically, and can also be streamed live into the Desktop App via **+ Tab** or `app.observers.*` in `laradumps.yaml`.
 :::
 
 ## Several projects at once
@@ -33,7 +33,7 @@ Each project that sends a dump gets a button in the bar on the left, and keeps i
 - **Switch**: click the project, or press `⌃1` to `⌃9` on macOS and `Alt+1` to `Alt+9` on Windows and Linux.
 - **Reorder**: drag a project up or down, or press `⌥↑` / `⌥↓` (`Alt+↑` / `Alt+↓`) on it.
 - **Hide the bar**: the button beside the project name shows only the current project. Click it again to bring the bar back.
-- **Project info**: the `i` beside the project name shows where the project runs, its folder, the last entry and its observers. Turn an observer on there and its tab opens. A yellow dot means an observer keeps sending and you did not open its tab for 30 minutes.
+- **Project info**: the `i` beside the project name shows where the project runs, its folder and the last entry. A yellow dot means an observer keeps sending and you did not open its tab for 30 minutes: open the `i` to turn it off.
 
 ## Arrange the window
 
