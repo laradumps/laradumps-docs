@@ -61,7 +61,7 @@ claude mcp add laradumps http://127.0.0.1:3002/mcp --transport http
 
 Restart the client. The LaraDumps tools, such as `get_logs` and `get_dumps`, should appear in a new chat.
 
-For clients that launch a process, the **Stdio Command** field in the same settings tab shows a ready-to-copy command: `node <app path>/dist/mcp-server.js --port=<port>`.
+For clients that launch a process, the **Stdio Command** field in the same settings tab shows a ready-to-copy command: `node <app path>/dist/mcp-server.js --port=<port>`. When the first of your [ports](/get-started/configuration#ports) is not `9191`, the command also carries `--app-port=<port>`: copy it again after you change it.
 
 ## Tools
 

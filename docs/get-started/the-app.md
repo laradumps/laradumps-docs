@@ -53,6 +53,5 @@ Open **Settings** with `Cmd+,` on macOS or `Ctrl+,` on Windows and Linux:
 | **App** | Language, launch at login and menu bar mode. |
 | **Capture & retention** | Dump order (newest first/last), scroll direction, how many dumps each view keeps, memory guard and Tail Log size. |
 | **Shortcuts** | Global and local keybindings for clearing screens, toggling focus, or opening search. |
-| **Servers** | Local listening port (`9191`), optional token, and SSH tunnel connections ([SSH Tunneling](/get-started/ssh)). |
-| **Integrations** | `Open in editor` IDE target (`vscode`, `phpstorm`, `cursor`, `zed`, etc.). |
+| **Integrations** | `Open in editor` IDE target (`vscode`, `phpstorm`, `cursor`, `zed`, etc.), the [ports](/get-started/configuration#ports) the app listens on (`9191`), the server token and the [SSH](/get-started/ssh) button. |
 | **MCP Server** | Built-in [MCP Server](/debug/mcp-server) (`127.0.0.1:3002/mcp`) for AI coding assistants. |

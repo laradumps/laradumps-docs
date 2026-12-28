@@ -16,7 +16,7 @@ Install the PHP package without `--dev` on the environment where you want `ds()`
 composer require laradumps/laradumps:6.x-dev laradumps/laradumps-core:5.x-dev -W
 ```
 
-Generate `laradumps.yaml` and point `app.host` to `127.0.0.1` on port `9191` (where the SSH reverse tunnel listens).
+Generate `laradumps.yaml` and point `app.host` to `127.0.0.1` on port `9191` (where the SSH reverse tunnel listens). With other [ports](/get-started/configuration#ports) in the app, the tunnel opens all of them on the server.
 
 ## 2. Configure the tunnel in the Desktop App
 

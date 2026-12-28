@@ -30,7 +30,7 @@ Settings you toggle inside the Desktop App or CLI are saved straight back into t
 |---|---|---|
 | `app.host` | `127.0.0.1` | Host where the Desktop App listens. Use `host.docker.internal` inside Docker on macOS/Windows. |
 | `app.fallback_host` | `host.docker.internal` | Secondary host tried when `app.host` cannot be reached. |
-| `app.port` | `9191` | HTTP port used by `/v5/ingest`. |
+| `app.port` | `9191` | HTTP port used by `/v5/ingest`. It must be one of the [ports](#ports) the app listens on. |
 | `app.token` | `'123456'` | Server token sent as `X-LaraDumps-Token` (Settings → Integrations → Server token). The default `123456` works only from this machine and from containers (Docker bridges, WSL2, Docker Desktop), never from a browser page that is not on a local host. Homestead, other VMs and other computers need your own token in the app and here. |
 | `app.in_testing` | `false` | Keep dumps enabled while Pest or PHPUnit runs. |
 | `project.path` | — | Local project directory so editor links map cleanly from containers or VMs. |
@@ -51,6 +51,17 @@ project:
   wsl: wsl+Ubuntu
 ```
 :::
+
+## Ports
+
+The app listens on port `9191`. When another program uses it, or when you want one port per project, open **Settings → Integrations → Ports** and type the ports separated by commas, for example `9191, 9292`. The app receives on all of them at once, with no restart, and tells you when one of them is in use.
+
+Then set the port in the `laradumps.yaml` of each project that should not use `9191`:
+
+```yaml
+app:
+  port: 9292
+```
 
 ## UI & Payload Limits (`ui`)
 
