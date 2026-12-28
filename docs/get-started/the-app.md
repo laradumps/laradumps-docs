@@ -37,6 +37,7 @@ Each project that sends a dump gets a button in the bar on the left, and keeps i
 ## Arrange the window
 
 - **Two tabs side by side**: drag a tab to an edge of the window. A preview shows where it lands.
+- **Requests as a sidebar**: in Queries and HTTP, open the request list and click the sidebar button to keep the list on the right. It needs a window with room for it.
 - **Filter by color**: `ds($order)->danger()` and the other colors add a dot to the top bar. Click a dot to see only the dumps with that color.
 - **Reload**: reloading the window keeps your dumps, tabs and search. Closing the app clears them.
 
