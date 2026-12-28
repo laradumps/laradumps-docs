@@ -5,7 +5,7 @@ import { withBase } from 'vitepress'
 <template>
   <div class="app-shot">
     <span class="traffic" aria-hidden="true"><i></i><i></i><i></i></span>
-    <img v-for="theme in ['dark', 'light']" :key="theme" :class="`only-${theme}`" :src="withBase(`/demo/app-home-${theme}.webp`)" alt="The LaraDumps app with three dumps of a checkout request: a line of text, a table of order items and an Order model" width="2160" height="1200" />
+    <img v-for="theme in ['dark', 'light']" :key="theme" :class="`only-${theme}`" :src="withBase(`/demo/app-home-${theme}.webp`)" alt="The LaraDumps app with three dumps of a checkout request: an order, a table of its items and a line of text" width="2160" height="1200" />
   </div>
 </template>
 

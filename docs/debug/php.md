@@ -39,6 +39,28 @@ The code also goes on when the timeout passes (1 hour at most) or when the app i
 
 A web request that waits counts against your server's timeouts (PHP-FPM, Nginx, a queue worker's `--timeout`), so keep pauses for local debugging.
 
+## Trace
+
+`trace()` shows how your code reached a line: every call that led to it, newest first.
+
+Chain it to a dump to see who called it. The dump gets a **Called from** row, and a click opens the whole path.
+
+```php
+ds($discount)->trace();
+```
+
+Call it alone when you only want the path.
+
+```php
+ds()->trace();
+```
+
+Calls from your project show the code around the line. Calls from `vendor` show only the file and line, folded into one row. Click a file to open it in your editor.
+
+Repeated dumps are grouped only when they came through the same path, so in a loop you see each different caller.
+
+`trace()` keeps the latest 200 calls and needs app and packages from the same LaraDumps release: an older app ignores `ds()->trace()`.
+
 ## Quiet dump
 
 By default the app stays where it is when a dump arrives. If you set `ui.raise_app: true` (see [App behavior](/get-started/configuration#app-behavior)), the app comes to the front on every dump, and `dsq()` dumps without bringing it forward.
