@@ -15,7 +15,7 @@ LaraDumps traces [Brain](https://github.com/r2luna/brain) Workflows and standalo
 Brain is a [Lens plugin](/debug/lens-plugins): `app.observers.brain` is on by default when `r2luna/brain` is installed, and `php artisan lens:install` turns it off.
 
 - **In LaraDumps Lens:** Recorded automatically whenever `lens.enabled` is `true` — open the **Brain** tab in the Lens drawer.
-- **In the Desktop App:** Turn on `app.observers.brain` in `laradumps.yaml` or toggle **Brain** in the app's Observers menu:
+- **In the Desktop App:** Turn on `app.observers.brain` in `laradumps.yaml` or toggle **Brain** in the project info, the `i` beside the project name:
 
 ```yaml
 app:
