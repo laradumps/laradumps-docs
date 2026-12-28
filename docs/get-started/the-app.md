@@ -28,7 +28,7 @@ The LaraDumps Desktop App runs on port `9191`, organizes dumps across named scre
 
 ## Several projects at once
 
-Each project that sends a dump gets a button in the bar on the left, and keeps its own dumps, tabs and search while the app is open. A green dot means it has something new.
+Each project that sends a dump, or that you open from the project menu, gets a button in the bar on the left. The bar shows up with two projects or more. Each one keeps its own dumps, tabs and search while the app is open. A green dot means it has something new.
 
 - **Switch**: click the project, or press `⌃1` to `⌃9` on macOS and `Alt+1` to `Alt+9` on Windows and Linux.
 - **Reorder**: drag a project up or down, or press `⌥↑` / `⌥↓` (`Alt+↑` / `Alt+↓`) on it.
