@@ -26,6 +26,20 @@ The LaraDumps Desktop App runs on port `9191`, organizes dumps across named scre
 **Queries**, **Jobs**, **Mail**, **HTTP Client**, and **Brain** are recorded inside [LaraDumps Lens](/debug/lens) automatically, and can also be streamed live into the Desktop App via the Observers menu or `app.observers.*` in `laradumps.yaml`.
 :::
 
+## Several projects at once
+
+Each project that sends a dump gets a button in the bar on the left, and keeps its own dumps, tabs and search while the app is open. A green dot means it has something new.
+
+- **Switch**: click the project, or press `⌃1` to `⌃9` on macOS and `Alt+1` to `Alt+9` on Windows and Linux.
+- **Reorder**: drag a project up or down, or press `⌥↑` / `⌥↓` (`Alt+↑` / `Alt+↓`) on it.
+- **Hide the bar**: the button beside the project name shows only the current project. Click it again to bring the bar back.
+
+## Arrange the window
+
+- **Two tabs side by side**: drag a tab to an edge of the window. A preview shows where it lands.
+- **Filter by color**: `ds($order)->danger()` and the other colors add a dot to the top bar. Click a dot to see only the dumps with that color.
+- **Reload**: reloading the window keeps your dumps, tabs and search. Closing the app clears them.
+
 ## Settings Reference
 
 Open **Settings** with `Cmd+,` on macOS or `Ctrl+,` on Windows and Linux:
