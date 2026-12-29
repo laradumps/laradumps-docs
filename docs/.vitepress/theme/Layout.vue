@@ -9,8 +9,8 @@ import DumpPreview from './components/DumpPreview.vue'
         <template #layout-top>
             <BetaBanner
                 storage-key="ld-v5-beta-banner-v4-survey"
-                text="LaraDumps v5 is in public beta, with the new Browser Lens."
-                link-text="Try the beta"
+                text="LaraDumps v5 is a release candidate, with the new Browser Lens."
+                link-text="Try v5"
                 href="https://v5.laradumps.dev"
             />
         </template>
