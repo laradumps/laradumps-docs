@@ -9,7 +9,7 @@ Keep the Desktop App (`v5`), `laradumps/laradumps` (`^6`), and `laradumps/laradu
 
 ## Update the Desktop App
 
-Until v5.0.0 ships, download the newest v5 build (`v5.0.0-beta.rc.1` or later) from [GitHub Releases](https://github.com/laradumps/app/releases) and install it over the old one, as in [Installation](/get-started/installation). Homebrew and Snap still ship v4.
+Until v5.0.0 ships, download the newest v5 build (`v5.0.0-beta.rc.1` or later) from [GitHub Releases](https://github.com/laradumps/app/releases) and install it over the old one, as in [Installation](/get-started/installation). Homebrew still ships v4. The Snap updates itself; to move it from v4 to v5, run `sudo snap refresh laradumps --candidate`.
 
 ## Update the PHP package
 

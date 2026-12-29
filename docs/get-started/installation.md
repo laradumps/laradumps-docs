@@ -11,7 +11,7 @@ Install the desktop app on your machine, add the PHP package to your project, an
 ## 1. Install the Desktop App
 
 ::: warning Release candidate
-LaraDumps v5 is a release candidate. Homebrew and Snap still install v4, so download the v5 build from GitHub until v5.0.0 ships.
+LaraDumps v5 is a release candidate. Homebrew still installs v4, so download the v5 build from GitHub until v5.0.0 ships. On Linux you can also use the Snap.
 :::
 
 Download the newest v5 build (`v5.0.0-beta.rc.1` or later) for your system from [GitHub Releases](https://github.com/laradumps/app/releases). It uses the same port (`9191`) as v4, so quit the v4 app first.
@@ -41,7 +41,15 @@ sudo apt install ./laradumps_*_amd64.deb
 sudo dnf install ./laradumps-*.x86_64.rpm
 ```
 
-Only the AppImage updates itself. With a `.deb` or `.rpm`, the app opens the releases page when a new version is out.
+Or use the Snap, where v5 is in the `candidate` channel until v5.0.0 ships:
+
+```bash
+sudo snap install laradumps --candidate
+```
+
+The Snap opens projects inside your home folder only.
+
+The AppImage and the Snap update themselves. With a `.deb` or `.rpm`, the app opens the releases page when a new version is out.
 
 == Windows
 Download and run `LaraDumps-Setup-*.exe`. If SmartScreen stops it, choose **More info** → **Run anyway**.
