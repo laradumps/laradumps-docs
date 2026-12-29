@@ -321,6 +321,7 @@ const docLinks = [
           <div class="ld-frame hero-frame">
             <AppPreview />
           </div>
+          <p class="hero-hint"><span class="hint-hover">Move over a tab or a project</span><span class="hint-tap">Tap the app</span> to look around.</p>
         </div>
       </section>
 
@@ -792,6 +793,17 @@ ds($order)->danger();</code></pre>
   box-shadow:
     inset 0 0 0 1px var(--ld-frame-ring),
     0 32px 72px -32px rgba(0, 0, 0, 0.55);
+}
+.hero-hint {
+  margin: 14px 0 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--ld-text-3);
+}
+.hint-tap { display: none; }
+@media (hover: none) {
+  .hint-hover { display: none; }
+  .hint-tap { display: inline; }
 }
 .window-dots {
   display: inline-flex;

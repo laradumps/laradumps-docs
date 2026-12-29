@@ -1,6 +1,5 @@
 import { spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import net from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,17 +7,9 @@ import { fileURLToPath } from 'node:url';
 const origin = process.argv[2] ?? 'http://localhost:8077';
 const only = process.argv.slice(3);
 const out = join(dirname(fileURLToPath(import.meta.url)), '../docs/public/demo');
-const APP = process.env.LARADUMPS_BIN ?? '/Applications/LaraDumps.app/Contents/MacOS/LaraDumps';
 const CHROME = process.env.CHROME_BIN ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const CDP = 9345;
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
-
-const portBusy = (port) =>
-    new Promise((done) => {
-        const socket = net.connect(port, '127.0.0.1');
-        socket.once('connect', () => (socket.destroy(), done(true)));
-        socket.once('error', () => done(false));
-    });
 
 const session = async (bin, args, isPage, size, work) => {
     const profile = mkdtempSync(join(tmpdir(), 'ld-docs-demo-'));
@@ -125,26 +116,5 @@ const captureLens = async ({ send, evaluate, shoot }) => {
     }
 };
 
-const captureApp = async ({ send, evaluate, shoot }) => {
-    await evaluate(`localStorage.setItem('laradumps.onboarding', 'done')`);
-    await send('Page.reload');
-    await sleep(2000);
-    const signIn = await fetch(`${origin}/sign-in`, { redirect: 'manual' });
-    const cookie = signIn.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
-    await fetch(`${origin}/checkout`, { headers: { cookie } });
-    await sleep(2000);
-    for (const [variant, theme] of [['dark', 'laradumps'], ['light', 'laradumps-light']]) {
-        await evaluate(`[document.documentElement, ...document.querySelectorAll('[data-theme]')].forEach((el) => el.setAttribute('data-theme', ${JSON.stringify(theme)}))`);
-        await evaluate(`document.querySelectorAll('body > canvas').forEach((c) => c.remove())`);
-        await sleep(600);
-        await shoot(`app-home-${variant}`);
-    }
-};
-
-if (await portBusy(9191)) {
-    console.error('Port 9191 is in use: quit LaraDumps before capturing.');
-    process.exit(1);
-}
 mkdirSync(out, { recursive: true });
 await session(CHROME, ['--headless=new', '--no-first-run', '--hide-scrollbars', 'about:blank'], (t) => t.type === 'page', { width: 1080, height: 660 }, captureLens);
-if (!only.length || only.some((prefix) => prefix.startsWith('app'))) await session(APP, ['--host-resolver-rules=MAP *.github.com ~NOTFOUND, MAP github.com ~NOTFOUND'], (t) => t.type === 'page' && t.url.includes('index.html'), { width: 1080, height: 600 }, captureApp);
