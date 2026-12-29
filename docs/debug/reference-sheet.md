@@ -34,6 +34,7 @@ Every helper and method, with a link to the page that explains it.
 | `ds()->time('ref')`, `ds()->stopTime('ref')` | Measure execution time | [Time](/debug/php#time) |
 | `ds()->table($data, 'name')` | Show data in a searchable table | [Table](/debug/php#table) |
 | `->isJson()` | Validate and format a JSON string | [JSON](/debug/php#json) |
+| `->raw()` | Show a JSON string as plain text | [JSON](/debug/php#json) |
 | `->contains('text', caseSensitive: false, wholeWord: false)` | Check if the dump contains a string; result shows under the dump | [Contains](/debug/php#contains) |
 | `ds()->phpinfo()` | Show PHP settings | [PHPInfo](/debug/php#phpinfo) |
 | `ds()->benchmark(...$closures)` | Time closures and flag the fastest | [Benchmark](/debug/php#benchmark) |

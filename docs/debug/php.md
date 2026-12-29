@@ -164,6 +164,14 @@ Wrap code in `time()` and `stopTime()`. Use the same reference string in both.
 
 <RuntimeOutput name="json" />
 
+`raw()` shows a JSON string as plain text, exactly as you passed it, instead of in the JSON viewer. Use it to read or copy a query.
+
+```php
+ds($json)->raw();
+```
+
+It works on strings that hold a JSON object or array. Call it before `isJson()` or `contains()`; after them it does nothing.
+
 ## Contains
 
 `contains()` checks whether a string appears in the dump. Use it on long strings. The result shows under the dump: a green dot when the text is found, a red one when it is not.
