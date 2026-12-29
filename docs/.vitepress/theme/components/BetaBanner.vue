@@ -16,7 +16,7 @@ function dismiss() {
 
 <template>
   <div class="ld-beta-banner" role="region" aria-label="Release notice">
-    <span class="ld-beta-banner-tag">Beta</span>
+    <span class="ld-beta-banner-tag">RC</span>
     <span class="ld-beta-banner-text">{{ text }}</span>
     <a class="ld-beta-banner-link" :href="href">{{ linkText }} &rarr;</a>
     <button type="button" class="ld-beta-banner-close" aria-label="Dismiss" @click="dismiss">&times;</button>

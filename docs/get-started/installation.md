@@ -10,11 +10,11 @@ Install the desktop app on your machine, add the PHP package to your project, an
 
 ## 1. Install the Desktop App
 
-::: warning Public beta
-LaraDumps v5 is in public beta. Homebrew and Snap still install v4, so download the v5 build from GitHub until v5.0.0 ships.
+::: warning Release candidate
+LaraDumps v5 is a release candidate. Homebrew and Snap still install v4, so download the v5 build from GitHub until v5.0.0 ships.
 :::
 
-Download the newest `v5.0.0-beta` build for your system from [GitHub Releases](https://github.com/laradumps/app/releases). It uses the same port (`9191`) as v4, so quit the v4 app first.
+Download the newest v5 build (`v5.0.0-beta.rc.1` or later) for your system from [GitHub Releases](https://github.com/laradumps/app/releases). It uses the same port (`9191`) as v4, so quit the v4 app first.
 
 :::tabs
 == macOS
@@ -57,7 +57,7 @@ Install LaraDumps as a dev dependency:
 composer require laradumps/laradumps:6.x-dev laradumps/laradumps-core:5.x-dev --dev -W
 ```
 
-During the beta both packages come from their development branches. Once v5.0.0 ships this becomes `composer require laradumps/laradumps:^6 --dev`.
+Until v5.0.0 ships, both packages come from their development branches. After that, this becomes `composer require laradumps/laradumps:^6 --dev`.
 
 Generate `laradumps.yaml` in your project root:
 

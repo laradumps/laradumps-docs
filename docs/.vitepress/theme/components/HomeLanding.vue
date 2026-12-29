@@ -241,7 +241,7 @@ const docLinks = [
         <div class="hero-copy">
           <a class="hero-pill" :href="withBase('/debug/lens')">
             <span class="pill-dot" aria-hidden="true"></span>
-            <span>v5 beta · LaraDumps Lens</span>
+            <span>v5 RC · LaraDumps Lens</span>
             <span class="arrow" aria-hidden="true">→</span>
           </a>
 

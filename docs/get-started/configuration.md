@@ -2,7 +2,7 @@
 
 <div class="ld-scopes">
   <span class="ld-scope is-brand">laradumps.yaml</span>
-  <span class="ld-scope">Format v3</span>
+  <span class="ld-scope">Format v4</span>
 </div>
 
 LaraDumps reads `laradumps.yaml` from your project root. Create it with `php artisan ds:init` (Laravel) or `vendor/bin/laradumps init` (Core PHP).

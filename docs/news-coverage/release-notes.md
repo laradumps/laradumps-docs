@@ -28,7 +28,7 @@ An 18-tab in-browser inspector built directly into `laradumps/laradumps` for loc
 ### Protocol, Performance & Tooling
 
 - **Unified `/v5/ingest` protocol:** Structured value trees replace HTML dump blobs — 2x–7x lower latency across simple strings, large arrays, and Eloquent models.
-- **Format v3 `laradumps.yaml`:** Clean `app`, `project`, `ui`, and `lens` sections with automatic migration (`vendor/bin/laradumps migrate`).
+- **Format v4 `laradumps.yaml`:** Clean `app`, `project`, `ui`, and `lens` sections with automatic migration (`vendor/bin/laradumps migrate`).
 - **Built-in MCP Server:** Streamable HTTP (`127.0.0.1:3002/mcp`) and stdio transport for Claude Code, Cursor, and OpenCode.
 - **JS & Go v5 Support:** Both [laradumps-js](https://github.com/laradumps/laradumps-js) and [laradumps-go](https://github.com/laradumps/laradumps-go) speak `/v5/ingest`.
 - **Desktop App Improvements:** Dedicated project screens, configurable observers (`queries`, `jobs`, `mail`, `http`, `brain`, `logs`, `dump`), global search, tail logs, Xdebug step debugger, and `xhprof` flame-graph profiler.

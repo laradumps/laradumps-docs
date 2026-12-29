@@ -89,7 +89,7 @@ const better = [
   { title: 'Spatie Ray, beyond PHP, JavaScript and Go', body: 'Its docs also cover Python, Ruby, Rust, Dart and Bash, plus WordPress, Craft, Drupal and Yii.' },
   { title: 'Herd Pro or EnvKit, for the whole local setup', body: 'They also run PHP, databases and local domains. LaraDumps only debugs, so you bring your own server.' },
   { title: 'Buggregator, for a team or many services', body: 'It can run on a shared server and take data from any language through the Sentry SDK, mail and plain HTTP.' },
-  { title: 'Any of them, if you need a finished release today', body: 'LaraDumps 5 is in public beta. Its macOS app is not signed with an Apple certificate, so you approve the first launch by hand.' },
+  { title: 'Any of them, if you need a finished release today', body: 'LaraDumps 5 is a release candidate. Its macOS app is not signed with an Apple certificate, so you approve the first launch by hand.' },
   { title: 'None of them, for production errors', body: 'These are development tools. Watching a live app for errors is a different job and needs a monitoring service.' },
 ]
 

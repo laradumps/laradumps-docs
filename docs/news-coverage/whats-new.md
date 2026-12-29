@@ -1,12 +1,12 @@
 # What's new in v5
 
 <div class="ld-scopes">
-  <span class="ld-scope is-brand">v5 beta</span>
+  <span class="ld-scope is-brand">v5 RC</span>
   <span class="ld-scope">Desktop App</span>
   <span class="ld-scope">LaraDumps Lens</span>
 </div>
 
-LaraDumps v5 rebuilds how dumps reach the desktop app, adds **LaraDumps Lens** inside your Laravel pages, and gives the app a new look. It is in public beta: see [Installation](/get-started/installation) to try it, and the [Upgrade Guide](/news-coverage/upgrade-guide) if you come from v4.
+LaraDumps v5 rebuilds how dumps reach the desktop app, adds **LaraDumps Lens** inside your Laravel pages, and gives the app a new look. It is a release candidate: see [Installation](/get-started/installation) to try it, and the [Upgrade Guide](/news-coverage/upgrade-guide) if you come from v4.
 
 ## Faster under load
 

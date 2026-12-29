@@ -20,7 +20,7 @@ export default {
       'layout-top': () =>
         h(BetaBanner, {
           storageKey: 'ld-v5-beta-banner-survey',
-          text: 'You are reading the LaraDumps v5 docs. v5 is in public beta.',
+          text: 'You are reading the LaraDumps v5 docs. v5 is a release candidate.',
           linkText: 'v4 docs',
           href: 'https://laradumps.dev',
         }),
