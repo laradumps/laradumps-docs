@@ -65,7 +65,11 @@ Generate `laradumps.yaml` in your project root:
 php artisan ds:init
 ```
 
-If you use Laravel Sail or Docker, pass `host.docker.internal` or `127.0.0.1` as the host when prompted. Inside the desktop app settings, set the **Project Path** so `Open in editor` links jump straight to your local files.
+With Laravel Sail or Docker, dumps already reach the app through `app.fallback_host` (`host.docker.internal`). Pass the project folder on your machine, so `Open in editor` links open your local files:
+
+```bash
+./vendor/bin/sail artisan ds:init "$(pwd)"
+```
 
 == Core PHP
 For plain PHP or non-Laravel frameworks, install `laradumps-core`:

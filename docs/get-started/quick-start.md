@@ -29,7 +29,7 @@ Open the page in your browser. The app stays running and LaraDumps receives the 
 
 ## 2. Open LaraDumps Lens
 
-In Laravel projects, LaraDumps automatically injects a lightweight pill into local pages whenever `APP_DEBUG=true` on `localhost`, `.test`, or `.local` hosts.
+In Laravel projects, LaraDumps automatically injects a lightweight pill into local pages whenever `APP_DEBUG=true` on `localhost`, `127.0.0.1`, `.test`, or `.localhost` hosts. List any other host, such as `shop.local`, under [`lens.hosts`](/debug/lens#when-it-shows).
 
 Click the pill — or press `Alt+Shift+L` (`Option+Shift+L` on macOS) — to open the Lens drawer on that page:
 
@@ -37,7 +37,7 @@ Click the pill — or press `Alt+Shift+L` (`Option+Shift+L` on macOS) — to ope
 - **Queries:** Every SQL statement on that request, duplicate N+1 badges, and one-click `EXPLAIN`.
 - **Dumps:** Every `ds()` payload triggered while building that response.
 
-See [LaraDumps Lens](/debug/lens) for all 18 tabs, keyboard shortcuts, and Artisan commands.
+See [LaraDumps Lens](/debug/lens) for every tab, keyboard shortcuts, and Artisan commands.
 
 ## 3. Watch Livewire and Brain (optional)
 

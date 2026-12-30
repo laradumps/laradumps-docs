@@ -44,14 +44,14 @@ Each project that sends a dump, or that you open from the project menu, gets a b
 
 ## Settings Reference
 
-Open **Settings** with `Cmd+,` on macOS or `Ctrl+,` on Windows and Linux:
+Open **Settings** with `Cmd+,` on macOS or `Ctrl+,` on Windows. On Linux, open the status bar menu (`Ctrl+K`) and choose **Settings**:
 
 | Section | What it configures |
 |---|---|
 | **Appearance** | Interface font (Geist by default, Inter, Plus Jakarta Sans or System; the code font follows it), font size, app icon, window opacity. |
-| **Themes** | LaraDumps by default, LaraDumps Light, System (follows macOS or Windows) and more. |
-| **App** | Language, launch at login and menu bar mode. |
+| **Themes** | LaraDumps by default, LaraDumps Light, System (follows your operating system) and more. |
+| **App** | Language, launch at login (not in store builds) and menu bar mode (macOS). |
 | **Capture & retention** | Dump order (newest first/last), scroll direction, how many dumps each view keeps, memory guard and Tail Log size. |
-| **Shortcuts** | Global and local keybindings for clearing screens, toggling focus, or opening search. |
+| **Shortcuts** | Keys for always on top, clear all screens, clear the current screen and global search. They work while the app window is focused. |
 | **Integrations** | `Open in editor` IDE target (`vscode`, `phpstorm`, `cursor`, `zed`, etc.), the [ports](/get-started/configuration#ports) the app listens on (`9191`), the server token and the [SSH](/get-started/ssh) button. |
 | **MCP Server** | Built-in [MCP Server](/debug/mcp-server) (`127.0.0.1:3002/mcp`) for AI coding assistants. |

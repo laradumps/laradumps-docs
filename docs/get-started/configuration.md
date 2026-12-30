@@ -34,7 +34,7 @@ Settings you toggle inside the Desktop App or CLI are saved straight back into t
 | `app.token` | `'123456'` | Server token sent as `X-LaraDumps-Token` (Settings → Integrations → Server token). The default `123456` works only from this machine and from containers (Docker bridges, WSL2, Docker Desktop), never from a browser page that is not on a local host. Homestead, other VMs and other computers need your own token in the app and here. |
 | `app.in_testing` | `false` | Keep dumps enabled while Pest or PHPUnit runs. |
 | `project.path` | — | Local project directory so editor links map cleanly from containers or VMs. |
-| `project.workdir` | `/var/www/html` | Container working directory mapped to `project.path`. |
+| `project.workdir` | — | Container working directory mapped to `project.path`. Set to `/var/www/html/` when the file is created inside Docker. |
 | `project.wsl` | — | WSL distro identifier (e.g. `wsl+Ubuntu`) when running PHP inside WSL on Windows. |
 
 ```yaml
@@ -44,10 +44,10 @@ project:
 ```
 
 ::: info WSL on Windows
-Run `wsl -l -v` to list your distro name and `pwd` inside your project folder:
+Run `wsl -l -v` to list your distro name and `pwd` inside your project folder. `project.path` is the Linux path, as `pwd` prints it:
 ```yaml
 project:
-  path: C:\code\acme-shop
+  path: /home/taylor/code/acme-shop
   wsl: wsl+Ubuntu
 ```
 :::
@@ -67,11 +67,12 @@ app:
 
 | Key | Default | Meaning |
 |---|---|---|
-| `ui.raise_app` | `false` | Bring the Desktop App to the foreground on every dump. Skip once with `ds()->quiet()`. |
+| `ui.raise_app` | `false` | Bring the Desktop App to the foreground on every dump. Skip it for one dump with [`dsq()`](/debug/php#quiet-dump). |
 | `ui.auto_launch` | `false` | macOS: launch the Desktop App automatically if closed when `ds()` runs. |
 | `ui.sleep` | `0` | Seconds to pause PHP after sending each dump. |
 | `ui.grouped_dumps` | `false` | Combine `ds($a, $b)` into a single dump entry instead of one per argument. |
 | `ui.color_in_screen` | `false` | Route `info()`, `success()`, `danger()`, and `warning()` to matching screen tabs. |
+| `ui.group_repeats` | `true` | Group the same dump or log sent again into one row with a `×N` count. |
 | `ui.max_items` | `2500` | Maximum array items or object properties serialized per dump. |
 | `ui.max_string` | `50000` | Maximum characters kept per string before truncation. |
 | `ui.code_snippet.above` / `below` | `7` / `3` | Lines of source context attached around each `ds()` call. |
@@ -89,7 +90,7 @@ Control what Laravel events are forwarded straight to the Desktop App:
 | `app.observers.mail` | `false` | Capture sent mailables in the Desktop App. |
 | `app.observers.brain` | `true` | Capture `Brain\Workflows` and `Brain\Actions` events, when `r2luna/brain` is installed. See [Lens plugins](/debug/lens-plugins). |
 | `app.observers.http` | `false` | Capture outgoing Laravel `Http` client requests in the Desktop App. |
-| `app.observers.logs.*` | enabled | Filter Laravel log levels forwarded to the Desktop App (`info`, `warning`, `error`, `debug`, `critical`, `notice`, `emergency`, `alert`, `vendor`, `deprecated_message`, `boost_info`). |
+| `app.observers.logs.*` | enabled, except `alert` and `boost_info` | Filter Laravel log levels forwarded to the Desktop App (`info`, `warning`, `error`, `debug`, `critical`, `notice`, `emergency`, `alert`, `vendor`, `deprecated_message`, `boost_info`). |
 | `app.observers.profiler.*` | disabled | Profiler switches and `capture.*` categories. See [Profiler](/debug/profiler#settings). |
 
 ## LaraDumps Lens (`lens`)
@@ -98,12 +99,13 @@ Lens records **Dumps**, **Queries**, **Logs**, **Jobs**, **Mail**, **Brain**, an
 
 | Key | Default | Meaning |
 |---|---|---|
-| `lens.enabled` | `true` | Turn off Lens injection globally with `false`. |
+| `lens.enabled` | `true` | Turn off Lens injection globally with `false`. `LARADUMPS_LENS=false` in your `.env` does it on your machine only, and wins over this key. |
 | `lens.hosts` | `[]` | Extra local hostnames allowed to render Lens (e.g. `acme-shop.local`). |
 | `lens.slow_query_ms` | `100` | Threshold in milliseconds for flagging slow queries. |
 | `lens.max_entries` | `50` | Max entries stored per tab per request (up to `1000`). |
 | `lens.max_total_entries` | `300` | Max entries stored across all tabs per request (up to `5000`). |
 | `lens.dev_tab` | `true` | Add a `lens` tab running [`lens:watch`](/debug/lens#watch-it-live) to `php artisan dev` (Laravel 13). Set `false` to leave it out. |
+| `lens.observers.queries` | `true` | Record SQL queries in the **Queries** tab. With `false`, Lens still records them while `app.observers.queries` is on. |
 | `lens.observers.gate` | `false` | Record authorization checks in the **Auth** tab. |
 | `lens.observers.cache` | `false` | Record cache hits, misses, and writes in the **Cache** tab. |
 | `lens.observers.commands` | `false` | Record Artisan commands in the **Artisan** tab. |
@@ -155,4 +157,5 @@ The command backs up your old file to `laradumps.yaml.bak` (and adds it to `.git
 | `slow_queries.threshold_in_ms` | `lens.slow_query_ms` |
 | `logs.*` / `profiler.*` | `app.observers.logs.*` / `app.observers.profiler.*` |
 | `observers.gate`, `cache`, `commands`, `scheduled_commands`, `livewire` | `lens.observers.*` |
-| `observers.queries`, `mail`, `http`, `brain` | `app.observers.*` |
+| `observers.dump`, `original_dump`, `jobs`, `mail` | `app.observers.*` |
+| `observers.queries`, `slow_queries`, `http`, `brain` | Not copied. `app.observers.queries` and `http` start off, `brain` starts on |

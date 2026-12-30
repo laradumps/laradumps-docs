@@ -30,7 +30,7 @@ Lens is a panel inside your Laravel pages. It shows what each request of the pag
 <LensShowcase tab="home" />
 
 - **Home** sums up the request and lists what **needs attention**: error responses, failed queries and jobs, error logs, N+1 and slow queries.
-- **Queries** groups SQL by shape and badges N+1, duplicate and slow queries. For an Eloquent N+1 it suggests the `->with(...)` to add. `EXPLAIN` runs from the panel.
+- **Queries** lists each query in the order it ran and badges N+1, duplicate and slow ones. `lens:queries` groups them by shape. For an Eloquent N+1 it suggests the `->with(...)` to add. `EXPLAIN` runs from the panel.
 - **Timeline** puts Laravel's phases, queries, HTTP calls, cache, mail and events on one waterfall, next to the browser's Web Vitals.
 - **Every request of the page:** the page itself, AJAX, `fetch`, Livewire and Inertia requests. API clients such as `curl` show up as `api`.
 - **More tabs when you need them:** Auth, Cache, Artisan, Models, Events, Views, Notifications and Request, each behind its own `lens.observers.*` switch.
@@ -50,7 +50,7 @@ In Chrome, Edge, Brave or Arc, install that tab as an app (PWA) from the address
 
 ## A new look
 
-The desktop app follows your system: native-looking toolbars on macOS and Windows 11, and empty screens that show the line of code that fills them. The new **LaraDumps** theme is the default, with **LaraDumps Light** as its pair; **System** switches between them with macOS or Windows. Dumps show their content first, with the file, the repeat count and the time in a quiet footer, and the actions on hover.
+The desktop app follows your system: native-looking toolbars on macOS and Windows 11, and empty screens that show the line of code that fills them. The new **LaraDumps** theme is the default, with **LaraDumps Light** as its pair; **System** switches between them with your operating system. Dumps show their content first, with the file, the repeat count and the time in a quiet footer, and the actions on hover.
 
 Pick the interface font in **Settings → Appearance**: Geist (default), Inter, Plus Jakarta Sans or System. The code font follows it.
 
@@ -65,7 +65,7 @@ LaraDumps has a new icon, and you can pick the one the app shows in the Dock or 
   <figure><img src="/whats-new/icon-console.png" alt="Console app icon" width="96" height="96"><figcaption>Console</figcaption></figure>
 </div>
 
-Lens uses the Console mark, adapted to light and dark pages, in its pill, its tab and its app icon. Tabs in Lens show icons by default; hover a tab to pin it.
+Lens uses the Console mark, adapted to light and dark pages, in its pill, its tab and its app icon. Tabs in Lens show icons by default. Right-click a tab and choose **Open this tab by default on load** to start on it.
 
 ## In the desktop app
 

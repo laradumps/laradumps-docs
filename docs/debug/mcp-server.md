@@ -11,7 +11,7 @@ The desktop app has a built-in [MCP](https://modelcontextprotocol.io) server. AI
 
 Since `5.0.0-beta.24` the server is on, at port `3002`, for programs on this machine only. The update turns it on once, also for who had it off. To turn it off for good, or to change the port, open **Settings → MCP Server**.
 
-**Limit Payload objects** sets how many of the latest items each tool returns. The default is `10`.
+**Payload limit** sets the most dumps and logs returned to an agent at once. The default is `10`.
 
 ## Connect a client
 
@@ -61,7 +61,7 @@ claude mcp add laradumps http://127.0.0.1:3002/mcp --transport http
 
 Restart the client. The LaraDumps tools, such as `get_logs` and `get_dumps`, should appear in a new chat.
 
-For clients that launch a process, the **Stdio Command** field in the same settings tab shows a ready-to-copy command: `node <app path>/dist/mcp-server.js --port=<port>`. When the first of your [ports](/get-started/configuration#ports) is not `9191`, the command also carries `--app-port=<port>`: copy it again after you change it.
+For clients that launch a process, the **Stdio command** field in the same settings tab shows a ready-to-copy command: `node <app path>/dist/mcp-server.js --port=<port>`. When the first of your [ports](/get-started/configuration#ports) is not `9191`, the command also carries `--app-port=<port>`: copy it again after you change it.
 
 ## Tools
 
@@ -72,7 +72,7 @@ Tools that take a `limit` return the latest items, up to that number.
 | `get_dumps` | Captured dumps. A dump with [`trace()`](/debug/php#trace) lists who called it. |
 | `get_logs` | Captured logs: id, level, message, context, date. |
 | `get_log_details` | One log, by `log_id`. |
-| `summarize_logs` | The last 50 logs. |
+| `summarize_logs` | The latest logs, up to 50 and never more than **Payload limit**. |
 | `get_project_info` | Current project information. |
 | `analyze_profiler` | Slowest profiler entries. Filter with `route`, `min_total_ms` and `limit`. |
 | `lens_requests` | Requests, jobs, commands and tests [Lens](/debug/lens) recorded, newest first: status, ms, queries, N+1 and issues. Filter with `issues`, `route`, `kind` and `limit`. |

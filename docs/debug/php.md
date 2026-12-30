@@ -63,7 +63,7 @@ Repeated dumps are grouped only when they came through the same path, so in a lo
 
 ## Quiet dump
 
-By default the app stays where it is when a dump arrives. If you set `ui.raise_app: true` (see [App behavior](/get-started/configuration#app-behavior)), the app comes to the front on every dump, and `dsq()` dumps without bringing it forward.
+By default the app stays where it is when a dump arrives. If you set `ui.raise_app: true` (see [App behavior](/get-started/configuration#ui-payload-limits-ui)), the app comes to the front on every dump, and `dsq()` dumps without bringing it forward.
 
 ```php
 foreach ($products as $product) {
@@ -85,10 +85,11 @@ foreach ($products as $product) {
 
 <RuntimeOutput name="label" />
 
-Chained modifiers travel with the dump: `ds($user)->label('User')->danger()->toScreen('auth')` sends one dump. Calling a modifier on a dump you kept in a variable updates the dump already in the app:
+Chained modifiers travel with the dump: `ds($user)->label('User')->danger()->toScreen('auth')` sends one dump. A dump you keep in a variable is sent when the variable goes away. Call `flush()` to send it right away; modifiers after that update the dump already in the app:
 
 ```php
 $dump = ds($order)->label('Order');
+$dump->flush(); // sent now
 // ...
 $dump->danger();
 ```
@@ -120,7 +121,7 @@ ds($payment)->w('payments');
 ds()->clear();
 ```
 
-To clear one screen, click the `×` on its tab in the app.
+To clear one screen, open it in the app and click **Clear screen** (the trash button), or press `⌘L` (`Ctrl+L` on Windows and Linux). Closing the tab also turns off its observer.
 
 ## Color tag
 

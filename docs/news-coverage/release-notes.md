@@ -14,12 +14,12 @@ A major update across the desktop app, Laravel package, and core PHP SDK, introd
 
 ### LaraDumps Lens
 
-An 18-tab in-browser inspector built directly into `laradumps/laradumps` for local Laravel requests (`APP_DEBUG=true`) — zero browser extensions required.
+An in-browser inspector built directly into `laradumps/laradumps` for local Laravel requests (`APP_DEBUG=true`) — zero browser extensions required.
 
 | Feature | What it covers |
 |---|---|
 | **Overview & Timeline** | Total request duration, `Server-Timing` metrics, memory peak, HTTP status, and exception badges. |
-| **SQL & N+1 Detection** | Duplicate query grouping, slow-query alerts, bindings, and instant `EXPLAIN` straight from the drawer. |
+| **SQL & N+1 Detection** | N+1, duplicate and slow-query flags, bindings, and instant `EXPLAIN` straight from the drawer. |
 | **Livewire & Volt** | Live component tree, public state values, event traces, and hover DOM outline. |
 | **Brain Workflows** | Workflow and Action step lifecycle with status, payloads, metadata, and caller frames. |
 | **Baselines & Terminal** | Save route baselines and inspect queries or regressions via `lens:requests`, `lens:queries`, and `lens:compare`. |

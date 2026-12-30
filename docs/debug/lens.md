@@ -34,7 +34,7 @@ lens:
     request: true
 ```
 
-Each key is explained in [Configuration](/get-started/configuration#lens). Run `php artisan ds:check` to see which ones are on.
+Each key is explained in [Configuration](/get-started/configuration#laradumps-lens-lens). Run `php artisan ds:check` to see which ones are on.
 
 ## When it shows
 
@@ -62,11 +62,13 @@ lens:
   enabled: false
 ```
 
-To hide it for one browser session only, hold `Shift` and click the **✕** on the pill.
+To turn it off on your machine only, set `LARADUMPS_LENS=false` in your `.env`.
+
+To hide only the pill, double-click it: it comes back when you reload the page. Hold `Shift` and double-click to hide it for the browser session.
 
 ## Open, dock and close
 
-- **Pill**: the button in the bottom-left corner shows the dump and query counts of the page. Click it to open Lens. Drag it to move it.
+- **Pill**: the button in the bottom-left corner opens Lens. Drag it to move it. A dot on it means a failed query or an N+1. To see the dump and query counts too, turn on **Show request summary on the button** in **Settings**.
 - **Dock to the bottom**: keeps the page beside the panel.
 - **Minimize** (`Esc`) folds the docked panel to a bar.
 - **Open in a new tab**: open the **More (`⋯`)** menu in the top bar and choose **Open in a new tab** (or navigate to `/_laradumps/lens/tab`) to run Lens in a dedicated full-page browser tab. While the tab is open, the in-page drawer stays hidden automatically and restores when you close the tab.
@@ -89,6 +91,7 @@ Each page response carries its Lens request id in the `X-LaraDumps-Request` head
 | **Queries** | Each SQL statement in the order it ran, with time, source and its flags (see below) |
 | **Jobs** | Jobs the request queued, and the queries each job ran in the worker |
 | **Mail** | Mail sent, with headers, attachments and a preview at phone, tablet or desktop width |
+| **HTTP** | Calls made with Laravel's `Http` client, each with its response. See [HTTP client](#http-client) |
 | **Brain** | [Brain](https://github.com/r2luna/brain) workflows the request ran, with each action and its payload |
 | **Livewire** | The components of the request, with their state and earlier updates of the same component, shown as a tree of the components on the page. Hover a component to outline it on the page; click it to open its state and history. On by default when `livewire/livewire` is installed (`lens.observers.livewire`). Calls, changes and events need Livewire 4: see [Livewire 3](/debug/livewire#livewire-3) |
 | **Inertia** | The page visits of the request: first load, visits, partial reloads and prefetches, with component, props and their sizes, what changed since the last visit to the same component, validation errors and timing. The tab shows the page's Vue or React components as a tree; the page component holds the visits. Needs Inertia 2. On by default when `inertiajs/inertia-laravel` is installed (`lens.observers.inertia`). See [Inertia](/debug/inertia) |
@@ -134,7 +137,7 @@ lens:
 
 ## HTTP client
 
-Requests made with Laravel's `Http` client show in **Dumps**, one entry for the request and one for the response. Authorization headers, tokens, passwords, cookies and API keys are replaced with `[redacted]` before they are stored.
+Requests made with Laravel's `Http` client show in the **HTTP** tab, one row per call with its status, time and response. Filter by status, faked or pending calls, sort by the slowest, or copy a call as cURL. Authorization headers, tokens, passwords, cookies and API keys are replaced with `[redacted]` before they are stored.
 
 ## Outside the page
 
@@ -210,7 +213,9 @@ Lens keeps what it records in `storage/framework/laradumps/lens`, so you can rea
 php artisan lens:requests                      # newest first
 php artisan lens:requests --issues             # N+1, failed query, error status, 50+ queries or 1 s+
 php artisan lens:requests --route="GET /orders"
+php artisan lens:requests --max=50             # how many to list (default 20)
 php artisan lens:queries {id}                  # the queries of one request, by shape
+php artisan lens:queries {id} --full           # the whole SQL of long statements
 php artisan lens:queries {id} --shape=3 --explain
 php artisan lens:compare "GET /orders"         # latest run against its baseline, as Markdown
 php artisan lens:context {id}                  # everything recorded for one request, as one redacted Markdown report
@@ -287,7 +292,8 @@ The gear in the panel opens **Settings**:
 
 - **Panel**: dock to the bottom, flag new requests in the tab title while using the dedicated tab view, or toggle icons on tabs.
 - **Visible tabs**: hides selected tabs from the top bar and Home cards (browser-saved, across ports on the same host). Requests still keep recording them — if a request has entries for a hidden tab, a **`+N hidden`** chip appears at the end of the bar so you can jump straight into it.
-- **Observers (`laradumps.yaml`)**: enables or disables `lens.observers.*` (`livewire`, `inertia`, `cache`, `gate`, `commands`, `scheduled_commands`, `eloquent`, `events`, `views`, `notifications`, `request`, `profiler`) directly in `laradumps.yaml` from the browser; disabled observers are not recorded at all. Changes apply from the next request (reload once after turning on `livewire` or `inertia`).
+- **Plugins**: turns [Lens plugins](/debug/lens-plugins) (Brain, Livewire, Inertia, Permissions and your own) on or off. Reload the page once after turning on Livewire or Inertia.
+- **Observers**: turns `lens.observers.*` (`queries`, `cache`, `gate`, `commands`, `scheduled_commands`, `eloquent`, `events`, `views`, `notifications`, `request`, `history`, `profiler`) on or off. Both are saved in `laradumps.yaml` and apply from the next request.
 
 ## Limits
 
@@ -296,7 +302,7 @@ Lens keeps its work small so a page stays fast:
 - Each tab keeps up to 50 items per request, and a request keeps up to 300 in total, so a burst of queries cannot push dumps or logs out. When a tab is over its limit, the tab says how many were left out.
 - A payload larger than 256 KB is shortened and marked with a **truncated** badge.
 - A page stops recording at 2 MB, and the drawer says so.
-- Records live for 10 minutes, up to 100 per page.
+- Records live until 10 minutes after the last request of their page. The store holds up to 10 MB; past that, the oldest pages go first.
 - While the drawer is open, Lens reads new records every 5 seconds.
 - **History**, once turned on, keeps every request in `storage/framework/laradumps/lens/history.ndjson` for 7 days and up to 16 MB; past that it drops the oldest half. A search shows the newest 200 matches. **Clear history** in the tab deletes the file.
 
@@ -306,7 +312,6 @@ Lens sets cookies on your local host, only while `APP_DEBUG=true` and Lens is on
 
 | Cookie | Lifetime | Purpose |
 |---|---|---|
-| `laradumps_lens_page` | session | Identifies the open page, so its requests are grouped. |
 | `laradumps_lens_browser` | 1 year | Identifies your browser. |
 
 Lens also keeps small cookies for its own state, such as `laradumps_lens_off` (paused) and `laradumps_lens_mute` (muted tabs). Responses carry a `Server-Timing` header with the time spent in Laravel and in Lens, which you can read in your browser's network tab. Nothing leaves your machine.

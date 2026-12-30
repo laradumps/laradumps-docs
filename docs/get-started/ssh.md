@@ -20,7 +20,7 @@ Generate `laradumps.yaml` and point `app.host` to `127.0.0.1` on port `9191` (wh
 
 ## 2. Configure the tunnel in the Desktop App
 
-Open **Settings → Servers → SSH**, click **Add server**, and fill in your SSH credentials:
+Click the **Connections** button (the plug) in the toolbar and choose **SSH → Add Connection**. On Linux, open the status bar menu (`Ctrl+K`) and choose **SSH**. Fill in your SSH credentials:
 
 | Field | Example |
 |---|---|
@@ -28,6 +28,6 @@ Open **Settings → Servers → SSH**, click **Add server**, and fill in your SS
 | **Host** | `staging.example.com` |
 | **Port** | `22` |
 | **Username** | `deploy` |
-| **Auth Type** | `Private Key` (`~/.ssh/id_ed25519`) or `Password` |
+| **Authentication Type** | `Private Key` (`~/.ssh/id_ed25519`) or `Password` |
 
 Connect the tunnel before running the request on the server. Set `project.path` and `project.workdir` in `laradumps.yaml` so source links open cleanly in your local editor.

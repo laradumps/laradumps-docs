@@ -22,9 +22,9 @@ ERROR - Found 3 errors / 1 file
 | Option | Description |
 |---|---|
 | `--dir` | Directories to search, comma-separated. Required. |
-| `--text` | Words to search for, comma-separated. Default: `ds,dsq,dsd,ds1,ds2,ds3,ds4,ds5`. |
+| `--text` | More words to search for, comma-separated. They are added to `ds,dsq,dsd,ds1,ds2,ds3,ds4,ds5`. |
 | `--extension` | File extensions to search, comma-separated. |
-| `--exactly` | Search for exact occurrences. |
+| `--exactly` | Search only for the words in `--text`, without the defaults. Needs `--text`. |
 | `--ignore` | Directories to skip, comma-separated. |
 | `--ignore-files` | Files to skip, comma-separated. |
 | `--dirty` | Search only files that are dirty in git. |

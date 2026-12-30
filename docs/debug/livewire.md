@@ -22,14 +22,14 @@ lens:
 
 ## What you see in Lens
 
-- **Mounted components:** Class name, component ID, and hydrate/render timing.
+- **Mounted components:** Name, last action, number of calls, state size and time.
 - **Public properties:** Current state values inspected without adding extra `ds()` calls.
 - **Updates & dispatched events:** Subsequent Livewire network round-trips update the drawer incrementally.
 - **Live DOM outline:** Hover over a component in the tree to highlight its bounding box on the actual page.
 
 ## Component tree
 
-The tab lists the Livewire components on the page as a tree, nested the way they are in the page. Each component shows its last action (`mount`, `update`, `call`) and how many times it ran; a dot marks the components updated by the latest request.
+The tab lists the Livewire components on the page as a tree, nested the way they are in the page. Each component shows its last action (`mount` or `update`) and how many times it ran; a dot marks the components updated by the latest request.
 
 Click a component to open its drawer: its current state and every request that touched it, with the calls and dispatched events of each. Press <kbd>Esc</kbd> or × to close it. Filter the tree by name with the search field.
 

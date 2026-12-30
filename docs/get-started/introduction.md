@@ -24,7 +24,7 @@ Replace `dd()` with `ds()` and keep your page rendering normally.
 
 ## Two ways to inspect
 
-- **[LaraDumps Lens](/debug/lens):** Zero-config drawer inside your local Laravel pages (`Alt+Shift+L`). Shows 18 request tabs including Dumps, Queries with N+1 and `EXPLAIN`, Timeline, Livewire components, Inertia visits, Brain workflows, Auth, Cache, and Artisan commands.
+- **[LaraDumps Lens](/debug/lens):** Zero-config drawer inside your local Laravel pages (`Alt+Shift+L`). Shows request tabs including Dumps, Queries with N+1 and `EXPLAIN`, HTTP, Timeline, Livewire components, Inertia visits, Brain workflows, Auth, Cache, and Artisan commands.
 - **[The Desktop App](/get-started/the-app):** Receives dumps from Laravel, Core PHP, JavaScript, Go, Docker, WSL, and SSH tunnels. Includes multiple screens, Xdebug step debugging, the `xhprof` flame-graph profiler, and a built-in MCP server for AI coding agents.
 
 ## Community & Credits
