@@ -41,7 +41,7 @@ php artisan lens:install --plugins=brain,livewire
 
 ### Livewire
 
-Each component on the page: its state, what changed and which methods ran, read in the browser. Needs `livewire/livewire`. On by default. See [Livewire and Volt](/debug/livewire).
+Each component on the page: its state, what changed and which methods ran, read in the browser. Needs `livewire/livewire`; changes and methods need Livewire 4. On by default. See [Livewire and Volt](/debug/livewire).
 
 ```bash
 php artisan lens:install --plugins=brain,livewire

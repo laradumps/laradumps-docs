@@ -35,6 +35,10 @@ Click a component to open its drawer: its current state and every request that t
 
 ![The Livewire tab with the component tree and a component's drawer](/lens/lens-livewire-tree.webp)
 
+## Livewire 3
+
+On Livewire 3 the tab shows the component tree, the outline on the page, the state each component loaded with and, in the drawer, its current state. It does not record what happens after that: the calls, changed properties and dispatched events of each update need Livewire 4.
+
 ::: info Upgrading from v4?
-The legacy `#[Ds]` PHP attribute for Livewire 3 was removed in v5. Enable `lens.observers.livewire: true` instead, or call `ds($this->state)` directly inside lifecycle hooks.
+The legacy `#[Ds]` PHP attribute for Livewire 3 was removed in v5. Use the **Livewire** tab instead, which is on by default, or call `ds($this->state)` directly inside lifecycle hooks.
 :::

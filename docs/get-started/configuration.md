@@ -94,7 +94,7 @@ Control what Laravel events are forwarded straight to the Desktop App:
 
 ## LaraDumps Lens (`lens`)
 
-Lens records **Dumps**, **Queries**, **Logs**, **Jobs**, **Mail**, **Brain**, and **HTTP** automatically when `lens.enabled` is `true`. Enable the remaining observers individually:
+Lens records **Dumps**, **Queries**, **Logs**, **Jobs**, **Mail**, **Brain**, and **HTTP** automatically when `lens.enabled` is `true`. **Livewire** and **Inertia** are on too when their package is installed. Enable the remaining observers individually:
 
 | Key | Default | Meaning |
 |---|---|---|
