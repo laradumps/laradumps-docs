@@ -10,7 +10,7 @@ LaraDumps adds `ds()` to Pest expectations and test responses.
 
 ## Enable in tests
 
-Dumps are off while tests run. Turn on **Enabled in testing** in the app's project settings, or set it in `laradumps.yaml`:
+Dumps are off while tests run. Turn on **In Testing** in the app's **Environments** menu, or set it in `laradumps.yaml`:
 
 ```yaml
 app:

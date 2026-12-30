@@ -23,7 +23,7 @@ Open a row to see:
 - **Props** with their size, largest first, and the full page props (pages over 100 KB show sizes only).
 - **Deferred and merge** props, the visit flags (`preserveState`, `preserveScroll`, `replace`, `async`, `encryptHistory`, `clearHistory`) and the asset version.
 
-Pick a request in the request list to see only its visit; each visit is linked to the request that served it.
+The page component lists every visit of the page, and each visit is linked to the request that served it. When Lens finds no Vue or React tree, the tab shows the visits as a list instead: pick a request in the request list to see only its visit.
 
 ## Component tree
 

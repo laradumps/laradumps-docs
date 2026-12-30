@@ -63,7 +63,7 @@ Observers dump Laravel events for you. Turn one on with its toggle in your proje
 
 Observer dumps are buffered and sent together at the end of each HTTP request, job, or command (and flush every 100 dumps or 250 ms during busy runs). Your own `ds()` calls are sent right away.
 
-Queries, slow queries, jobs, mail, HTTP client requests, and Brain workflows are also captured automatically in [LaraDumps Lens](/debug/lens) whenever `lens.enabled` is `true` — even if their `app.observers.*` switches are off. Gates, Cache, Artisan commands, Livewire, Eloquent models, Events, Views, Notifications, and Requests live in `lens.observers.*`.
+Queries, slow queries, jobs, mail and HTTP client requests are also captured automatically in [LaraDumps Lens](/debug/lens) whenever `lens.enabled` is `true` — even if their `app.observers.*` switches are off. Brain is the exception: `app.observers.brain: false` turns it off in Lens too. Gates, Cache, Artisan commands, Livewire, Eloquent models, Events, Views, Notifications, and Requests live in `lens.observers.*`.
 
 To see the SQL of one query builder in the app, chain `ds()` on it:
 
@@ -71,7 +71,7 @@ To see the SQL of one query builder in the app, chain `ds()` on it:
 
 <RuntimeOutput name="laravel-query" />
 
-To hide queries from Lens, publish the config file and add patterns.
+To hide queries from Lens and from the app, publish the config file and add patterns.
 
 ```bash
 php artisan vendor:publish --tag=laradumps-config
@@ -93,7 +93,7 @@ return [
 ```
 
 - `ignore_sql_patterns`: skips queries whose SQL contains the text. `*` works as a wildcard. Matching is case-insensitive.
-- `ignore_routes_patterns`: skips queries run while serving a request whose path matches. `*` works as a wildcard, and the pattern must match the whole path.
+- `ignore_routes_patterns`: skips queries run while serving a request whose path contains the text. With a `*` wildcard, the pattern must match the whole path: `admin` also skips `my/admin/users`, `admin/*` does not.
 
 ## Logs
 
@@ -103,7 +103,7 @@ With `app.observers.logs` on (the default), `Log` entries appear in the app, wit
 
 <RuntimeOutput name="laravel-logs" />
 
-Choose which levels to receive under `app.observers.logs` in `laradumps.yaml`. All are `true` except `alert`.
+Choose which levels to receive under `app.observers.logs` in `laradumps.yaml`. All are `true` except `alert` and `boost_info`.
 
 ```yaml
 app:

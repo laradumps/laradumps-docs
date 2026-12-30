@@ -34,16 +34,18 @@ LaraDumps: the desktop app is older than this package (no /v5/ingest). Update th
 
 ### 3. Server token (Docker, VMs, other hosts)
 
-The app now asks for a token from any client that is not on the same machine: Docker, Sail, Homestead, WSL or another host. Projects that run on your machine do not need it.
+The app now asks for a token from any client that is not on the same machine. Projects that run on your machine do not need it.
 
-Nothing to do by default: the app and the package both start with the token `123456`, and the package sends it even when `laradumps.yaml` has no `app.token`. For more security, regenerate the token in the app (Settings → Integrations → Server token) and set it in `laradumps.yaml`:
+Nothing to do for Docker, Sail and WSL2: the app and the package both start with the token `123456`, and the package sends it even when `laradumps.yaml` has no `app.token`. That default works only from this machine and its containers.
+
+Homestead, other VMs and other computers need your own token. Regenerate it in the app (Settings → Integrations → Server token) and set it in `laradumps.yaml`:
 
 ```yaml
 app:
   token: 3f9c… # Settings → Integrations → Server token
 ```
 
-With a wrong token, the app rejects the request and shows the IP that was rejected. See [Configuration](/get-started/configuration#server-token).
+With a wrong token, the app rejects the request and shows the IP that was rejected. See [Configuration](/get-started/configuration#connection-project-app-project).
 
 ### 4. Let `laradumps.yaml` move to format 4
 
@@ -65,7 +67,7 @@ Most projects only call `ds()` and need no code change. Read on if you call `toS
 
 ### `laradumps.yaml` format 4
 
-Settings are grouped into `app`, `project`, `ui` and `lens`, and some keys were renamed (`app.primary_host` is now `app.host`, `config.sleep` is now `ui.sleep`, and so on). What Laravel sends to the app lives in `app.observers`, next to what Lens records in `lens.observers`. Old files are migrated for you. If you set keys by hand or in scripts, see the [full key mapping](/get-started/configuration#migrating-from-format-1).
+Settings are grouped into `app`, `project`, `ui` and `lens`, and some keys were renamed (`app.primary_host` is now `app.host`, `config.sleep` is now `ui.sleep`, and so on). What Laravel sends to the app lives in `app.observers`, next to what Lens records in `lens.observers`. Old files are migrated for you. If you set keys by hand or in scripts, see the [full key mapping](/get-started/configuration#migrating-from-format-1-or-2).
 
 ### Observers that moved to Lens
 
@@ -84,11 +86,11 @@ lens:
 
 ### Queries, jobs, mail, HTTP and Brain observers
 
-[LaraDumps Lens](/debug/lens) now captures queries, slow queries, jobs, mail, HTTP client calls, and Brain workflows automatically per request when `lens.enabled` is `true`. If you also want them streamed to the Desktop App, enable them under `app.observers.*` (`queries`, `jobs`, `mail`, `http`, `brain`) in `laradumps.yaml` or in the app, in **+ Tab** beside the tabs (**Views** on Linux).
+[LaraDumps Lens](/debug/lens) now captures queries, slow queries, jobs, mail and HTTP client calls automatically per request when `lens.enabled` is `true`, and Brain workflows while `app.observers.brain` is `true` too (the default). If you also want them streamed to the Desktop App, enable them under `app.observers.*` (`queries`, `jobs`, `mail`, `http`, `brain`) in `laradumps.yaml` or in the app, in **+ Tab** beside the tabs (**Views** on Linux).
 
 These imperative helpers are removed: `queriesOn()`, `queriesOff()`, `httpOn()`, `httpOff()`. Calling one throws an undefined method error, so remove those calls from application code. `User::query()->ds()` still sends an individual builder's SQL straight to the app.
 
-Legacy MCP tools `get_queries`, `get_problematic_queries`, `get_jobs`, `get_mails`, `get_mail`, `get_brains`, `clear_jobs`, `clear_mails` and the `optimize_latest_query` prompt were replaced by the terminal-first Lens commands (`php artisan lens:requests`, `php artisan lens:queries`, `php artisan lens:compare`).
+Legacy MCP tools `get_queries`, `get_problematic_queries`, `get_jobs`, `get_mails`, `get_mail`, `get_brains`, `clear_jobs`, `clear_mails` and the `optimize_latest_query` prompt were replaced by the [MCP tools](/debug/mcp-server#lens) `lens_requests` and `lens_request`, and by the Lens commands (`php artisan lens:requests`, `php artisan lens:queries`, `php artisan lens:compare`).
 
 ### `raiseIn` removed from `toScreen()`
 
@@ -110,10 +112,11 @@ ds($order)->toScreen('orders');
 ds($order)->label('Order')->danger()->toScreen('orders'); // one dump, one request
 ```
 
-When you change a dump after it was sent, for example on a variable you kept, the package sends a small update for that dump:
+A dump you keep in a variable is sent when the variable goes away, so later `ds()` calls can arrive first. Call `flush()` to send it right away. Changes after that update the dump already in the app:
 
 ```php
 $dump = ds($order);
+$dump->flush(); // sent now
 // ...
 $dump->danger(); // updates the dump already in the app
 ```

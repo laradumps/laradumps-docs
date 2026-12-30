@@ -27,7 +27,7 @@ LaraDumps receives debug payloads sent by your local applications over `127.0.0.
 
 ## LaraDumps Lens
 
-LaraDumps Lens executes inside your local Laravel application only when `APP_DEBUG=true` on allowed hosts. It sets two local cookies (`laradumps_lens_page` and `laradumps_lens_browser`), adds a `Server-Timing` header, and stores request traces inside your local `storage/` directory.
+LaraDumps Lens executes inside your local Laravel application only when `APP_DEBUG=true` on allowed hosts. It sets a local cookie that identifies your browser (`laradumps_lens_browser`), keeps small cookies for its own state, adds a `Server-Timing` header, and stores request traces inside your local `storage/` directory.
 
 ## AI clients
 

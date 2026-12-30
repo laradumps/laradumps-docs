@@ -26,7 +26,7 @@ lens:
 ```
 
 ::: info
-When `laradumps.yaml` moves to format 4, the keys are set to `true`, even when they were `false` in your file. Turn one off again with `php artisan lens:install` or by setting its key to `false`.
+When `laradumps.yaml` moves to format 4, `app.observers.brain` and `lens.observers.livewire` are set to `true`, even when they were `false` in your file. A missing `lens.observers.inertia` counts as `true`. Turn one off again with `php artisan lens:install` or by setting its key to `false`.
 :::
 
 ## Gallery
@@ -154,7 +154,7 @@ The rules:
 - `detects()` lists Composer packages. The plugin runs when any of them is installed. Return `[]` to run in every project.
 - A plugin you write is off until its key is `true`.
 - Keep `register()` cheap: it runs on every boot of the app. Check for optional classes with `class_exists()` before you use them.
-- Lens never reads `.env`, `$_ENV`, `getenv()` or `env()` while it builds a screen, whatever the plugin does. Values that look like secrets are masked as `[env]`.
+- While Lens builds a screen, `$_ENV` and `env()` return nothing. `getenv()` still answers, so do not use it in a plugin. Values that look like secrets are masked as `[env]`.
 
 ### Lens API version
 
@@ -174,4 +174,4 @@ final class BillingPlugin implements LensPlugin, LensVersionedPlugin
 }
 ```
 
-Use `>=`, `>`, `<=`, `<` and `=` with whole numbers, separated by spaces. A plugin outside the range does not run, and `lens:install --list` says which version it needs.
+Use `>=`, `>`, `<=`, `<` and `=` with whole numbers, separated by spaces. A plugin outside the range does not run, and `php artisan lens:install --list --json` says which version it needs.

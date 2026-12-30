@@ -54,7 +54,7 @@ ds()->measure('Price rules', fn () => $cart->applyRules());
 
 ## Function times (xhprof)
 
-With the [xhprof](https://pecl.php.net/package/xhprof) extension loaded, profiles also show how long each function of your app took. The app shows how to install it when it is missing.
+With the [xhprof](https://pecl.php.net/package/xhprof) extension loaded, profiles also show how long each function of your app took.
 
 ```bash
 pecl install xhprof
@@ -76,5 +76,5 @@ AI agents can read profiles through the [MCP server](/debug/mcp-server).
 
 ## Advanced
 
-- `ds()->flushProfile()` sends the current profile without stopping it.
 - `ds()->captureProfileForTermination()` closes the timing now and leaves the payload to be built later, for example in a terminable middleware.
+- `ds()->flushProfile()` builds and sends the profile closed by `captureProfileForTermination()`. It does nothing while a profile is still running.
