@@ -15,7 +15,7 @@ Lens ships with the [Laravel package](/get-started/installation). There is nothi
 
 ## Turn on everything
 
-Most tabs are off until you enable their observer. To record everything, set all of them and turn on Dumps:
+Most tabs are off until you enable their observer. Livewire and Inertia are already on when their package is installed. To record everything, set all of these and turn on Dumps:
 
 ```yaml
 app:
@@ -27,7 +27,6 @@ lens:
     cache: true
     commands: true
     scheduled_commands: true
-    livewire: true
     eloquent: true
     events: true
     views: true
@@ -91,8 +90,8 @@ Each page response carries its Lens request id in the `X-LaraDumps-Request` head
 | **Jobs** | Jobs the request queued, and the queries each job ran in the worker |
 | **Mail** | Mail sent, with headers, attachments and a preview at phone, tablet or desktop width |
 | **Brain** | [Brain](https://github.com/r2luna/brain) workflows the request ran, with each action and its payload |
-| **Livewire** | The components of the request, with their state and earlier updates of the same component, shown as a tree of the components on the page. Hover a component to outline it on the page; click it to open its state and history. Needs Livewire 4 and `lens.observers.livewire` |
-| **Inertia** | The page visits of the request: first load, visits, partial reloads and prefetches, with component, props and their sizes, what changed since the last visit to the same component, validation errors and timing. The tab shows the page's Vue or React components as a tree; the page component holds the visits. Needs Inertia 2 and `lens.observers.inertia`. See [Inertia](/debug/inertia) |
+| **Livewire** | The components of the request, with their state and earlier updates of the same component, shown as a tree of the components on the page. Hover a component to outline it on the page; click it to open its state and history. On by default when `livewire/livewire` is installed (`lens.observers.livewire`). Calls, changes and events need Livewire 4: see [Livewire 3](/debug/livewire#livewire-3) |
+| **Inertia** | The page visits of the request: first load, visits, partial reloads and prefetches, with component, props and their sizes, what changed since the last visit to the same component, validation errors and timing. The tab shows the page's Vue or React components as a tree; the page component holds the visits. Needs Inertia 2. On by default when `inertiajs/inertia-laravel` is installed (`lens.observers.inertia`). See [Inertia](/debug/inertia) |
 | **Auth** | Gate and policy checks: ability, result and where it was called. Needs `lens.observers.gate` |
 | **Cache** | Cache reads and writes of the request. Needs `lens.observers.cache` |
 | **Artisan** | Artisan commands and scheduled commands, with their output. Needs `lens.observers.commands` or `lens.observers.scheduled_commands` |
@@ -113,7 +112,6 @@ lens:
     cache: true
     commands: true
     scheduled_commands: true
-    livewire: true
     eloquent: true
     events: true
     views: true
@@ -315,7 +313,7 @@ Lens also keeps small cookies for its own state, such as `laradumps_lens_off` (p
 
 ## Plugins
 
-Brain and Livewire come as [Lens plugins](/debug/lens-plugins): on by default, active only when their package is installed. `php artisan lens:install` turns them on and off, and a package can ship its own plugin.
+Brain, Livewire and Inertia come as [Lens plugins](/debug/lens-plugins): on by default, active only when their package is installed. `php artisan lens:install` turns them on and off, and a package can ship its own plugin.
 
 ## Custom screens (Adapter)
 

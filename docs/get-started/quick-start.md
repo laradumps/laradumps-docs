@@ -6,7 +6,7 @@
   <span class="ld-scope">Core PHP</span>
 </div>
 
-Send your first dump, inspect the request inside LaraDumps Lens, and turn on Livewire or Brain tracking in under two minutes.
+Send your first dump, inspect the request inside LaraDumps Lens, and watch Livewire or Brain in under two minutes.
 
 ## 1. Send your first dump
 
@@ -41,7 +41,7 @@ See [LaraDumps Lens](/debug/lens) for all 18 tabs, keyboard shortcuts, and Artis
 
 ## 3. Watch Livewire and Brain (optional)
 
-Enable framework observers in `laradumps.yaml` depending on where you want to inspect them:
+Livewire and Brain are on by default when their package is installed. Set a key to `false` in `laradumps.yaml` to turn it off:
 
 ```yaml
 app:
