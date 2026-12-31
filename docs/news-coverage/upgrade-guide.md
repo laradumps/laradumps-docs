@@ -153,6 +153,8 @@ Update custom payloads to the v5 API. If you send your own `Payload` subclass wi
 - `type()` must be a type the app knows. Unknown types are rejected.
 - `screen()` and `label()` are optional now: drop them if they returned the defaults.
 - `setDumpId()`, `setOriginalContent()`, `getOriginalContent()` and `ideHandle()` are gone.
+- `parseFrame()` and `setFrame()` use `LaraDumps\LaraDumpsCore\Support\Frame` instead of `Spatie\Backtrace\Frame`. If you passed a Spatie `Frame` to `setFrame()`, pass an array with `file` and `line`. `parseFrame()` takes the list from `Frame::ofApp(appBasePath())` instead of a Spatie `Backtrace`, and the `Frame` it returns has `file`, `line`, `class` and `function`.
+- LaraDumps no longer installs `spatie/backtrace`. If your own code uses it, add it to your `composer.json`.
 
 ```php
 // Before
@@ -178,6 +180,16 @@ class OrderPayload extends Payload
 
     public function label(): ?string { return 'Order'; }
 }
+```
+
+If you set the file and line of a payload yourself:
+
+```php
+// Before
+$payload->setFrame($spatieFrame);
+
+// After
+$payload->setFrame(['file' => $spatieFrame->file, 'line' => $spatieFrame->lineNumber]);
 ```
 
 ### Lens
