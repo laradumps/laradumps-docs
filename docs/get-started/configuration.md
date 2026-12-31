@@ -52,6 +52,18 @@ project:
 ```
 :::
 
+## Share the file with your team
+
+To commit `laradumps.yaml`, leave `project.path` empty and let each developer set their own path in `.env`:
+
+```dotenv
+LARADUMPS_PROJECT_PATH=/Users/taylor/code/acme-shop/
+```
+
+The variable wins over the file. Before you commit, remove `laradumps.yaml` from `.gitignore` and check that `app.token` is still the default one.
+
+[Xdebug](/debug/xdebug) does not read the variable: it still needs `project.path` in the file.
+
 ## Ports
 
 The app listens on port `9191`. When another program uses it, or when you want one port per project, open **Settings → Integrations → Ports** and type the ports separated by commas, for example `9191, 9292`. The app receives on all of them at once, with no restart, and tells you when one of them is in use.
